@@ -1,0 +1,144 @@
+﻿"Iedzīvotāju skaits gada sākumā, tā izmaiņas un dabiskās kustības galvenie rādītāji reģionos, pilsētās un novados - Teritoriālā vienība, Laika periods un Rādītāji"
+
+"Teritoriālā vienība","Laika periods","Iedzīvotāju skaits gada sākumā","Gada vidējais iedzīvotāju skaits","Iedzīvotāju dabiskais pieaugums"
+"Daugavpils","2023",79903,79423,-831
+"Daugavpils","2024",78942,78534,-703
+"Daugavpils","2025",78126,77806,-751
+"Jelgava","2023",55459,55338,-238
+"Jelgava","2024",55216,55025,-304
+"Jelgava","2025",54834,54621,-343
+"Jūrmala","2023",50594,50938,-232
+"Jūrmala","2024",51282,51642,-222
+"Jūrmala","2025",52001,52464,-283
+"Liepāja","2023",68436,68271,-418
+"Liepāja","2024",68106,67764,-522
+"Liepāja","2025",67421,67084,-440
+"Rēzekne","2023",26862,26783,-239
+"Rēzekne","2024",26703,26566,-303
+"Rēzekne","2025",26429,26204,-311
+"Rīga","2023",610322,606102,-4493
+"Rīga","2024",601882,598468,-4769
+"Rīga","2025",595053,591982,-4642
+"Ventspils","2023",33546,33397,-279
+"Ventspils","2024",33248,32986,-299
+"Ventspils","2025",32723,32601,-268
+"Aizkraukles novads","2023",29010,28828,-269
+"Aizkraukles novads","2024",28646,28446,-244
+"Aizkraukles novads","2025",28246,28036,-301
+"Alūksnes novads","2023",13652,13534,-131
+"Alūksnes novads","2024",13415,13285,-156
+"Alūksnes novads","2025",13154,13024,-156
+"Augšdaugavas novads","2023",24883,24671,-426
+"Augšdaugavas novads","2024",24459,24251,-414
+"Augšdaugavas novads","2025",24043,23743,-425
+"Balvu novads","2023",18341,18173,-200
+"Balvu novads","2024",18005,17769,-216
+"Balvu novads","2025",17532,17348,-197
+"Bauskas novads","2023",41496,41272,-268
+"Bauskas novads","2024",41048,40774,-279
+"Bauskas novads","2025",40500,40253,-310
+"Cēsu novads","2023",42017,41902,-319
+"Cēsu novads","2024",41787,41556,-307
+"Cēsu novads","2025",41324,41144,-350
+"Dienvidkurzemes novads","2023",33313,33182,-257
+"Dienvidkurzemes novads","2024",33050,32936,-247
+"Dienvidkurzemes novads","2025",32822,32636,-292
+"Dobeles novads","2023",28233,28062,-231
+"Dobeles novads","2024",27890,27700,-242
+"Dobeles novads","2025",27509,27305,-234
+"Gulbenes novads","2023",19174,18992,-168
+"Gulbenes novads","2024",18809,18653,-150
+"Gulbenes novads","2025",18497,18356,-140
+"Jelgavas novads","2023",32500,32384,-203
+"Jelgavas novads","2024",32267,32138,-218
+"Jelgavas novads","2025",32009,31864,-243
+"Jēkabpils novads","2023",40160,39815,-369
+"Jēkabpils novads","2024",39470,39152,-335
+"Jēkabpils novads","2025",38833,38484,-368
+"Krāslavas novads","2023",20521,20293,-341
+"Krāslavas novads","2024",20064,19785,-338
+"Krāslavas novads","2025",19505,19273,-317
+"Kuldīgas novads","2023",27565,27346,-182
+"Kuldīgas novads","2024",27127,26897,-250
+"Kuldīgas novads","2025",26666,26526,-263
+"Limbažu novads","2023",28348,28137,-259
+"Limbažu novads","2024",27926,27770,-266
+"Limbažu novads","2025",27613,27445,-267
+"Ludzas novads","2023",21325,21031,-262
+"Ludzas novads","2024",20736,20536,-232
+"Ludzas novads","2025",20336,19998,-281
+"Līvānu novads","2023",10520,10441,-113
+"Līvānu novads","2024",10362,10254,-90
+"Līvānu novads","2025",10146,10022,-121
+"Madonas novads (no 01.07.2025.)","2023",30897,30650,-311
+"Madonas novads (no 01.07.2025.)","2024",30402,30162,-321
+"Madonas novads (no 01.07.2025.)","2025",29922,29694,-294
+"Mārupes novads","2023",35985,36399,172
+"Mārupes novads","2024",36812,37091,128
+"Mārupes novads","2025",37370,37751,127
+"Ogres novads","2023",58474,58298,-334
+"Ogres novads","2024",58122,57895,-282
+"Ogres novads","2025",57668,57417,-355
+"Olaines novads","2023",20619,20661,-74
+"Olaines novads","2024",20703,20690,-85
+"Olaines novads","2025",20677,20870,-92
+"Preiļu novads","2023",16073,15933,-188
+"Preiļu novads","2024",15792,15664,-150
+"Preiļu novads","2025",15536,15387,-175
+"Ropažu novads","2023",34125,34484,-53
+"Ropažu novads","2024",34842,35009,46
+"Ropažu novads","2025",35175,35358,-5
+"Rēzeknes novads","2023",28872,28603,-281
+"Rēzeknes novads","2024",28333,28021,-288
+"Rēzeknes novads","2025",27709,27489,-289
+"Salaspils novads","2023",23602,23702,-42
+"Salaspils novads","2024",23802,23810,-31
+"Salaspils novads","2025",23818,23867,-68
+"Saldus novads","2023",27083,26981,-148
+"Saldus novads","2024",26879,26755,-197
+"Saldus novads","2025",26631,26412,-251
+"Saulkrastu novads","2023",9900,9918,-95
+"Saulkrastu novads","2024",9935,9959,-92
+"Saulkrastu novads","2025",9983,10048,-79
+"Siguldas novads","2023",31477,31546,-95
+"Siguldas novads","2024",31614,31547,-117
+"Siguldas novads","2025",31480,31513,-62
+"Smiltenes novads","2023",18014,17915,-124
+"Smiltenes novads","2024",17816,17687,-139
+"Smiltenes novads","2025",17557,17432,-109
+"Talsu novads","2023",35492,35371,-330
+"Talsu novads","2024",35250,35026,-336
+"Talsu novads","2025",34801,34533,-357
+"Tukuma novads","2023",44545,44320,-351
+"Tukuma novads","2024",44094,43767,-332
+"Tukuma novads","2025",43439,43215,-279
+"Valkas novads","2023",7748,7711,-114
+"Valkas novads","2024",7674,7660,-102
+"Valkas novads","2025",7645,7573,-115
+"Valmieras novads","2023",51479,51273,-389
+"Valmieras novads","2024",51067,50862,-315
+"Valmieras novads","2025",50656,50490,-405
+"Ventspils novads","2023",10585,10487,-93
+"Ventspils novads","2024",10388,10342,-71
+"Ventspils novads","2025",10295,10228,-66
+"Ādažu novads","2023",22842,23074,11
+"Ādažu novads","2024",23305,23457,2
+"Ādažu novads","2025",23608,23875,-7
+"Ķekavas novads","2023",31247,31276,26
+"Ķekavas novads","2024",31305,31289,14
+"Ķekavas novads","2025",31273,31471,6
+"Jēkabpils","2023",21635,21463,-139
+"Jēkabpils","2024",21291,21152,-104
+"Jēkabpils","2025",21014,20849,-171
+"Ogre","2023",23110,23039,-152
+"Ogre","2024",22969,22863,-120
+"Ogre","2025",22757,22628,-171
+"Valmiera","2023",23237,23111,-107
+"Valmiera","2024",22986,22899,-127
+"Valmiera","2025",22812,22779,-121
+"Madonas novads (līdz 01.07.2025.)","2023",27896,27703,-268
+"Madonas novads (līdz 01.07.2025.)","2024",27510,27306,-285
+"Madonas novads (līdz 01.07.2025.)","2025",27102,26897,-251
+"Varakļānu novads","2023",3001,2946,-43
+"Varakļānu novads","2024",2892,2856,-36
+"Varakļānu novads","2025",2820,2797,-43

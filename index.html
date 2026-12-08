@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teritoriju potenciāls un scenāriji</title>
+<meta name="claude:search" content="Praktiskā darba lietotne reģionālās attīstības kursam: students augšupielādē statistikas datus un robežas, zīmē karstuma kartes, veido saliktu attīstības potenciāla indeksu un četrus iedzīvotāju skaita scenārijus vienai Latvijas teritorijai. Lietotne pati vērtē uzdevumus un izveido atskaiti PDF, DOCX un Excel formātā. Zila galvene ar cilnēm, uzdevumu kartītes un interaktīvi grafiki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a calm university worksheet: instructions, tasks and live tools for one municipality
+   IDEA a statistics-yearbook datasheet that students fill in like a lab notebook
+   PICTURE heat maps of Latvia, a ranked bar list, the student's four population scenarios
+   COLOUR white ground, cobalt strip and marks, pale cobalt task cards; viridis on maps
+   TYPE Space Grotesk 600 for titles and figures, Inter for text
+   LAYOUT cobalt strip with title, territory picker, score and tabs; task cards with tools inside; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#596072,#9aa1b3);--line:light-dark(#dde1ea,#262c3d);--zone:light-dark(#eef2ff,#121831);--co:light-dark(#1240e0,#6a88ff);--bar:light-dark(#c5cad6,#3a4157);--s1:light-dark(#0b7a3b,#4cd18a);--s2:light-dark(#1240e0,#6a88ff);--s3:light-dark(#d9580f,#f08a4b);--s4:light-dark(#b3261e,#ff8a80);--s5:light-dark(#6a4ce2,#a594f2);--ok:light-dark(#0b7a3b,#4cd18a);--warn:light-dark(#b3261e,#ff8a80);--amber:light-dark(#8a5a00,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.l,th.l{text-align:left;white-space:normal}
+select,input,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:#1240e0;color:#fff;padding-block:20px 0}
+.strip .top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 24px;align-items:end}
+.strip h1{font-size:clamp(24px,3.2vw,36px);text-wrap:balance}
+.strip p{margin:6px 0 0;color:#d8e0ff;font-size:15px}
+.pick label{display:block;font-size:13px;color:#d8e0ff;margin-bottom:4px}
+.pick select{min-height:44px;min-width:230px;border:0;border-radius:6px;padding:0 10px;background:#fff;color:#0b0d12}
+.score{text-align:right;font-family:"Space Grotesk",sans-serif}
+.score b{display:block;font-size:34px;line-height:1}
+.score span{font:13px Inter,sans-serif;color:#d8e0ff}
+.tabs{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#fff;cursor:pointer;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.chg{background:#fff3d6;color:#3d2a00;padding:10px 0;font-size:15px}
+.chg .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){.strip .top{grid-template-columns:1fr auto}.pick{grid-column:1/-1}.pick select{width:100%}.tabs button{padding:0 10px;font-size:15px}}
+</style>
+<header class="strip">
+  <div class="wrap top">
+    <div>
+      <h1>Teritoriālās attīstības potenciāls un scenāriji</h1>
+      <p>Praktiskais darbs kursā IV0597 „Reģionu attīstības sociālekonomiskā analīze, plānošana un organizēšana”</p>
+    </div>
+    <div class="pick"><label for="ter">Mana teritorija</label><select id="ter"></select></div>
+    <div class="score"><b id="sc-top">0</b><span>punkti no 100</span></div>
+  </div>
+  <div class="wrap"><nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="sakums">Sākums</button>
+    <button role="tab" data-v="dati">Dati</button>
+    <button role="tab" data-v="geo">Ģeodati</button>
+    <button role="tab" data-v="kartes">Kartes</button>
+    <button role="tab" data-v="a">Analīze</button>
+    <button role="tab" data-v="b">Prognoze</button>
+    <button role="tab" data-v="r">Atskaite</button>
+  </nav></div>
+</header>
+<div class="pubnote" id="pubnote" hidden><div class="wrap" id="pubnote-t"></div></div>
+<div class="chg" id="chg" hidden><div class="wrap"><span id="chg-t"></span><button class="btn small" id="chg-y">Mainīt un dzēst šīs atbildes</button> <button class="btn small ghost" id="chg-n">Atcelt</button></div></div>
+
+<style>
+.view{padding-block:24px 56px}
+.view[hidden]{display:none}
+.h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px;max-width:75ch}
+.task{background:var(--zone);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.task>h3{font-size:20px;margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.task>h3 .pt{margin-left:auto;font:600 13px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.task>h3 .pt.full{color:var(--ok)}
+.task p,.task li{font-size:15px;max-width:80ch}
+.task p{margin:6px 0}
+.task ol,.task ul{margin:6px 0;padding-left:22px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.in{min-height:42px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);width:100%}
+select.in{padding-right:4px}
+textarea{width:100%;min-height:90px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0;align-items:end}
+.row label,.lab{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--co);border-radius:6px;background:transparent;color:var(--co);font-weight:600;cursor:pointer}
+.btn.fill{background:var(--co);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin:6px 0}
+.msg{font-size:14px;margin:6px 0;font-weight:500}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--warn)}.msg.warn{color:var(--amber)}
+.msg ul{margin:4px 0;padding-left:20px}
+.formula{font-family:"Space Grotesk",sans-serif;background:var(--bg);border-radius:6px;padding:6px 10px;font-size:15px;margin:6px 0;display:inline-block}
+.q{margin:12px 0 4px}
+.q .qt{font-weight:600;font-size:15px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:var(--co)}
+.opts label.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opts label.wrong{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.fb{font-size:14px;font-weight:600;margin:6px 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--warn)}
+.fig{position:relative;width:100%}
+.fig canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;background:var(--bg);border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.fb{color:var(--amber);border-color:var(--amber)}
+.hl td{background:color-mix(in srgb,var(--co) 12%,transparent);font-weight:600}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.wt{display:grid;grid-template-columns:minmax(0,1fr) 110px 1.6em;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.wt input{width:100%;accent-color:var(--co)}.wt output{font-weight:700;text-align:right;font-family:"Space Grotesk",sans-serif}
+.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qd{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px}
+.qd .qh{font-size:14px;margin-bottom:6px}.qd .qh b{font-family:"Space Grotesk",sans-serif;font-size:17px;margin-right:4px;color:var(--c)}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+.sl input{width:100%;accent-color:var(--c)}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:640px){.mx{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}}
+details.inst{background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:0 14px}
+details.inst summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--co)}
+ol.steps{margin:0 0 12px;padding-left:24px}
+ol.steps>li{margin:0 0 14px;font-size:15px;max-width:none}
+ol.steps>li>div{max-width:80ch}
+ol.steps img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin-top:8px}
+p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6px 0;padding:8px 12px;max-width:none}
+.wgh{font-weight:700;font-size:14px;margin:14px 0 2px;color:var(--co)}
+.intro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.intro p{margin:6px 0;max-width:85ch;font-size:15px}
+@media(min-width:900px){#sw .opts{flex-wrap:nowrap}#sw .opts label{white-space:nowrap}}
+.vars{margin:4px 0 10px;padding-left:20px;font-size:14px;color:var(--mut,#4a4f6a)}
+.vars li{margin:2px 0}
+.next{display:flex;justify-content:flex-end;margin-top:20px}
+.pubnote{background:#fff3d6;color:#3d2a00;padding:10px 0;font-size:15px}
+@media(max-width:600px){table.stack tr{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line);padding:6px 0}table.stack td,table.stack th{border:0;padding:2px 4px;text-align:left;white-space:normal}}
+</style>
+
+<main>
+<!-- ========== SĀKUMS ========== -->
+<section class="view wrap" id="v-sakums">
+  <h2 class="h2">Jūs esat plānošanas analītiķis vienai teritorijai</h2>
+  <p class="sub">Jūs savācat datus par Latvijas valstspilsētām un novadiem, attēlojat tos kartēs, novērtējat izvēlētās teritorijas attīstības potenciālu ar pašu veidotu salikto indeksu un izstrādājat četrus attīstības scenārijus līdz 2035. gadam. Visus aprēķinus un grafikus veic lietotne, programmēt nav jāprot.</p>
+  <div class="grid2">
+    <div>
+      <div class="task">
+        <h3>1. solis. Teritorijas izvēle <span class="pt" id="pt-1"></span></h3>
+        <ol>
+          <li>Augšā laukā „Mana teritorija” izvēlieties vienu no 42 valstspilsētām un novadiem: dzimto vietu, darba vietu vai teritoriju kursa darbam. Vairākiem studentiem teritorija var sakrist.</li>
+          <li>Ierakstiet savu vārdu un uzvārdu – tie būs atskaitē.</li>
+        </ol>
+        <div class="row"><div><label for="who">Vārds un uzvārds</label><input class="in" id="who" autocomplete="name"></div></div>
+        <p class="note">Madonas novads lietotnē ir robežās no 2025. gada 1. jūlija, kopā ar bijušo Varakļānu novadu. Jēkabpils, Ogre un Valmiera ietilpst attiecīgo novadu datos.</p>
+      </div>
+      <div class="task">
+        <h3>Kas jāiesniedz</h3>
+        <p><b>Atskaites PDF fails</b>, ko lietotne izveido cilnē „Atskaite”. Nosūtiet to pasniedzējai uz e-pastu, kas paziņots nodarbībā. Sev varat saglabāt to pašu atskaiti Word (DOCX) formātā un Excel failu ar visiem datiem.</p>
+        <p class="note">Darbs saglabājas tikai šajā pārlūkā un šajā datorā. Ja maināt datoru, notīrāt pārlūka datus vai dators tos dzēš pēc restartēšanas, iesāktais darbs nebūs redzams – tāpēc atskaiti lejupielādējiet uzreiz pēc darba beigām vai saglabājiet darbu failā (zemāk).</p>
+      </div>
+      <div class="task">
+        <h3>Darba saglabāšana</h3>
+        <p>Ja nepaspējat pabeigt nodarbībā vai vēlaties turpināt citā datorā, saglabājiet darbu failā un vēlāk ielādējiet to. Fails satur visas jūsu atbildes, augšupielādētos datus un robežas.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" data-progsave="1">Saglabāt darbu (.json)</button><label class="btn ghost" style="cursor:pointer">Ielādēt saglabāto darbu<input type="file" accept=".json,application/json" data-progload="1" hidden></label></div>
+        <div class="msg prog-msg"></div>
+      </div>
+    </div>
+    <div>
+      <div class="task">
+        <h3>Darba plāns</h3>
+        <div class="scroll"><table>
+          <tr><th>Daļa</th><th class="l">Saturs</th><th>Punkti</th></tr>
+          <tr><td>1. solis</td><td class="l">Teritorijas izvēle</td><td>–</td></tr>
+          <tr><td>2.1–2.3</td><td class="l">Dati no CSP portāla (IRS031, DVA021, RIG110)</td><td>18</td></tr>
+          <tr><td>2.4–2.11</td><td class="l">Ekonomisko rādītāju savākšana</td><td>4</td></tr>
+          <tr><td>3.</td><td class="l">Ģeodati (OpenStreetMap)</td><td>6</td></tr>
+          <tr><td>4.1</td><td class="l">Reģionu robežas no data.gov.lv</td><td>4</td></tr>
+          <tr><td>4.2</td><td class="l">12 karstuma kartes</td><td>24</td></tr>
+          <tr><td>4.3</td><td class="l">8 blīvuma kartes</td><td>8</td></tr>
+          <tr><td>4.4</td><td class="l">Stiprās un vājās puses</td><td>8</td></tr>
+          <tr><td>Analīze</td><td class="l">A1–A4: savs salikts indekss</td><td>14</td></tr>
+          <tr><td>Prognoze</td><td class="l">B1–B6: scenāriju matrica 2×2</td><td>14</td></tr>
+          <tr><td>Atskaite</td><td class="l">Apstiprināšana un PDF (obligāti)</td><td>–</td></tr>
+        </table></div>
+      </div>
+      <div class="task">
+        <h3>Jūsu progress</h3>
+        <div class="scroll"><table id="prog"></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <h3>Kas notiek „zem pārsega”</h3>
+    <p>Lietotne automatizē soļus, ko ģeogrāfiskās informācijas sistēmā (piemēram, QGIS) vai Excel analītiķis veic manuāli. Viss darbojas jūsu pārlūkā (JavaScript): dati netiek sūtīti uz serveri, kartes zīmē HTML Canvas, atskaiti veido PDF un DOCX bibliotēkas.</p>
+    <div class="scroll"><table class="stack">
+      <tr><th>Solis</th><th class="l">Ko dara lietotne</th><th class="l">Kā to dara manuāli (QGIS / Excel)</th></tr>
+      <tr><td>2.1–2.3 Statistika</td><td class="l">Nolasa CSV no CSP datubāzes (PxWeb), pārbauda tabulu, gadus, teritorijas un kodējumu, savieno datus ar teritorijām pēc nosaukuma.</td><td class="l">CSV importēšana ar pareizu kodējumu, datu tīrīšana, „Join attributes by field value”.</td></tr>
+      <tr><td>2.4–2.11 Ekonomiskie rādītāji</td><td class="l">Dati iepriekš iegūti no CSP datubāzes ar API un pārrēķināti uz 1000 iedzīvotājiem.</td><td class="l">Tabulu lejupielāde un „Field calculator” / Excel formulas.</td></tr>
+      <tr><td>3. Ģeodati</td><td class="l">OpenStreetMap objekti (veikali, skolas, bērnudārzi, ārstniecības iestādes, pieturas) un dzīvojamās ēkas. Katrai ēkai aprēķināts attālums līdz tuvākajam objektam un vidējais teritorijā. Aprēķinu 2024. gadā veica uzdevuma autore ar skriptiem.</td><td class="l">OSM datu ieguve (QuickOSM / Overpass), „Distance to nearest hub”, „Join attributes by location (summary)”.</td></tr>
+      <tr><td>4.1 Robežas</td><td class="l">Nolasa shapefile (SHP, DBF; koordinātu sistēma LKS-92), atlasa valstspilsētas un novadus, apvieno 592 pagastus un pilsētas 42 teritorijās, vienkāršo kontūras.</td><td class="l">„Add vector layer”, „Select by attribute”, „Dissolve”, „Simplify”.</td></tr>
+      <tr><td>4.2 Karstuma kartes</td><td class="l">Horopleta: katru teritoriju iekrāso pēc vērtības nepārtrauktā krāsu skalā no minimuma līdz maksimumam.</td><td class="l">Slāņa stils „Graduated”, krāsu skala, leģenda, karšu izkārtojums.</td></tr>
+      <tr><td>4.3 Blīvuma kartes</td><td class="l">Objektu skaits, dalīts ar platību (km²) vai iedzīvotāju skaitu.</td><td class="l">„Count points in polygon”, „Field calculator” ar $area.</td></tr>
+      <tr><td>4.4 Stiprās un vājās puses</td><td class="l">Sakārto 42 teritorijas pēc katra rādītāja (ņemot vērā virzienu) un sadala trešdaļās.</td><td class="l">Kārtošana un rangi Excel (RANK).</td></tr>
+      <tr><td>Analīze</td><td class="l">Min–max normalizācija un standartizācija, svērtais vidējais (saliktais indekss), jutīguma pārbaude, izslēdzot pa vienam rādītājam.</td><td class="l">Excel formulas vai „Field calculator” katram rādītājam un variantam.</td></tr>
+      <tr><td>Prognoze</td><td class="l">Iedzīvotāju skaita projekcija ar nemainīgu likmi, metodes pārbaude uz 2016–2020 datiem, rīcībpolitikas mērķa aprēķins.</td><td class="l">Excel tabulas un grafiki.</td></tr>
+    </table></div>
+    <p class="note">Programmēt nevajag, bet domāt gan: kurus datus ņemt, vai tie ir ticami, kurus rādītājus uzskatīt par svarīgiem un kā interpretēt rezultātu – to izlemj analītiķis, nevis rīks.</p>
+  </div>
+  <div class="next"><button class="btn fill" data-next="dati">Tālāk: Dati →</button></div>
+</section>
+
+<!-- ========== DATI ========== -->
+<section class="view wrap" id="v-dati" hidden>
+  <h2 class="h2">2. solis. Statistikas dati</h2>
+  <p class="sub">Visi studenti izmanto vienas un tās pašas CSP tabulas, lai rezultāti būtu salīdzināmi. Pirmās trīs tabulas jūs lejupielādējat paši no Oficiālās statistikas portāla pēc instrukcijas. Mēģinājumu skaits nav ierobežots.</p>
+  <div id="ds-cards"></div>
+  <h2 class="h2" style="margin-top:28px">Ekonomisko rādītāju savākšana</h2>
+  <div class="intro">
+    <p><b>Kā izvēlēties datus analīzei.</b> Teritoriālās attīstības potenciālu un scenārijus nevar novērtēt ar vienu rādītāju. Analītiķis izvēlas rādītājus, kas kopā raksturo galvenās attīstības jomas: <b>iedzīvotājus</b> (skaits, vecums, dabiskā kustība, migrācija), <b>ekonomiku</b> (darbvietas, nodarbinātība, uzņēmumi, radītā vērtība), <b>ienākumus</b> un <b>dzīves vidi</b> (mājokļi, pakalpojumu pieejamība).</p>
+    <p>Labi izvēlēti rādītāji ir: <b>salīdzināmi</b> – izteikti uz 1000 iedzīvotājiem, procentos vai uz vienu iedzīvotāju, nevis absolūtos skaitļos, kas izceļ lielās teritorijas; <b>aktuāli</b> – pēdējais pieejamais gads; <b>uzticami</b> – no oficiāla avota ar skaidru metodiku; <b>vienādi teritoriāli</b> – visi par tām pašām 42 teritorijām; <b>nedublējoši</b> – divi gandrīz vienādi rādītāji (piemēram, bezdarbs un nodarbinātība) indeksā divreiz uzsver vienu jomu, tāpēc tiem dod mazāku svaru.</p>
+    <p>Zemāk ir astoņi papildu rādītāji no CSP. Tie jau ir sagatavoti par visām 42 teritorijām; pārbaudiet aprakstu un nospiediet „Ielādēt datus” (0,5 punkti par katru). Dati tiek ielādēti lietotnē – datorā nekas netiek saglabāts. Rādītājs uzreiz parādās kartēs un analīzē, bet visi dati būs Excel failā cilnē „Atskaite”.</p>
+  </div>
+  <div id="col-cards"></div>
+  <div class="next"><button class="btn fill" data-next="geo">Tālāk: Ģeodati →</button></div>
+</section>
+
+<!-- ========== ĢEODATI ========== -->
+<section class="view wrap" id="v-geo" hidden>
+  <h2 class="h2">3. solis. Ģeodati</h2>
+  <p class="sub">Pakalpojumu pieejamību statistikas tabulas neraksta, bet to var novērtēt ar ģeotelpiskajiem datiem: cik tālu no mājām ir veikals, skola, bērnudārzs, ārsts, slimnīca un sabiedriskā transporta pietura.</p>
+  <div class="intro">
+    <p><b>Datu izcelsme.</b> Dati iegūti no <b>OpenStreetMap</b> (OSM) – brīvas, brīvprātīgo veidotas pasaules kartes. Šī uzdevuma autore tos savāca ar skriptiem <b>2024. gadā</b>: katrai dzīvojamai ēkai aprēķināts attālums līdz tuvākajam objektam, tad aprēķināts vidējais katrā teritorijā; saskaitīti arī objekti. Dati attiecas uz stāvokli līdz 2024. gadam un analīzē tiek izmantoti tikai šādā veidā – paši tos nepārrēķinām.</p>
+    <p><b>Datu kvalitāte.</b> OSM dati var būt <b>neprecīzi vai nepilnīgi</b>: kādā novadā brīvprātīgie atzīmējuši visus veikalus, citā – tikai daļu; daži objektu veidi (piemēram, ārstu prakses, poliklīnikas) atzīmēti nekonsekventi. Ārstu prakšu skaits ir 0 visās teritorijās, bet attālums līdz ārstam ir aprēķināts pēc citiem objektiem – tas ir tipisks datu kvalitātes jautājums. Analītiķim jāizlemj, vai šādus datus ņemt vērā. Ja nepilnīgu rādītāju izmanto bez piesardzības, teritorija var izskatīties labāka vai sliktāka, nekā ir patiesībā, un secinājumi var būt maldinoši; ja to neizmanto, analīzē trūkst svarīgas jomas. Rādītāji ar ⚠ ir jāinterpretē īpaši piesardzīgi.</p>
+  </div>
+  <div class="task">
+    <h3>Jūsu teritorija un Latvija</h3>
+    <div class="scroll"><table id="geo-tab"></table></div>
+  </div>
+  <div class="task" id="geo-q"></div>
+  <div class="next"><button class="btn fill" data-next="kartes">Tālāk: Kartes →</button></div>
+</section>
+
+<!-- ========== KARTES ========== -->
+<section class="view wrap" id="v-kartes" hidden>
+  <h2 class="h2">4. solis. Karstuma kartes un blīvuma kartes</h2>
+  <p class="sub">Lietotne savieno savāktos datus ar teritoriju robežām un iekrāso katru teritoriju pēc rādītāja vērtības: no tumši violetas (mazākās vērtības) līdz dzeltenai (lielākās). Uzdevuma virsrakstā ir tikai tēma – kurš rādītājs un gads vajadzīgs, izlasiet jautājumā. Atbildi var apstiprināt tikai vienu reizi. Jūsu teritorija kartē ir apvilkta.</p>
+  <div class="task" id="geo-card"></div>
+  <h2 class="h2" style="margin-top:28px">4.2. Karstuma kartes</h2>
+  <p class="sub">Karstuma karte (horoplets) parāda, kā rādītājs atšķiras starp teritorijām. Par katru uzdevumu: 1 punkts, ja uzzīmēta jautājumam atbilstošā karte, un 1 – par pareizu atbildi.</p>
+  <div id="hm"></div>
+  <h2 class="h2" style="margin-top:28px">4.3. Blīvuma kartes</h2>
+  <p class="sub">Blīvuma karte rāda, cik daudz objektu (no 3. soļa OSM datiem) ir teritorijā attiecībā pret platību (uz km²) vai iedzīvotāju skaitu (uz 1000 iedzīvotājiem, 2024. gada sākumā). Abi rādītāji stāsta dažādu stāstu: uz km² – cik tuvu objekti ir viens otram, uz 1000 iedzīvotājiem – cik daudz to ir uz vienu cilvēku. Izvēlieties objektu un mērvienību atbilstoši jautājumam.</p>
+  <div id="dm"></div>
+  <div class="task" id="sw"></div>
+  <div class="next"><button class="btn fill" data-next="a">Tālāk: Analīze →</button></div>
+</section>
+
+<!-- ========== ANALĪZE ========== -->
+<section class="view wrap" id="v-a" hidden>
+  <h2 class="h2">Teritoriālās attīstības potenciāls</h2>
+  <p class="sub">Jūs izveidojat savu salikto attīstības potenciāla indeksu no visiem savāktajiem rādītājiem. Šī ir analītiska daļa: pareizu vai nepareizu svaru nav. Rezultāts atkarīgs no tā, ko analītiķis uzskata par svarīgu.</p>
+  <div id="a-gate"></div>
+  <div id="a-body">
+  <div class="task">
+    <h3>Kā veido saliktu indeksu</h3>
+    <p><b>1. Salīdzināmi rādītāji.</b> Absolūtie skaitļi izceļ lielākās teritorijas. Pārrēķinot uz 1000 iedzīvotājiem vai procentos, teritorijas var salīdzināt neatkarīgi no lieluma.</p>
+    <p><b>2. Normalizācija.</b> Rādītājiem ir dažādas mērvienības (eiro, procenti, metri), tāpēc katru pārrēķina vienā skalā no 0 līdz 1: sliktākā vērtība – 0, labākā – 1. <span class="formula">x<sub>norm</sub> = (x − x<sub>min</sub>) / (x<sub>max</sub> − x<sub>min</sub>)</span>, kur:</p>
+    <ul class="vars"><li><b>x</b> – rādītāja vērtība teritorijā;</li><li><b>x<sub>min</sub></b>, <b>x<sub>max</sub></b> – mazākā un lielākā šī rādītāja vērtība 42 teritorijās;</li><li><b>x<sub>norm</sub></b> – normalizētā vērtība no 0 līdz 1 (rādītājiem ar virzienu „−” izmanto 1 − x<sub>norm</sub>).</li></ul>
+    <p><b>3. Virziens.</b> „+”: lielāka vērtība nozīmē lielāku potenciālu (darba samaksa). „−”: lielāka vērtība nozīmē mazāku potenciālu (bezdarbs, attālums līdz skolai) – skala apgriežas.</p>
+    <p><b>4. Svari.</b> Svars rāda, cik svarīgs ir rādītājs, skalā no 0 līdz 3: <b>0</b> – rādītājs netiek ņemts vērā, <b>1</b> – parasts svarīgums, <b>2</b> – divreiz svarīgāks par rādītāju ar svaru 1, <b>3</b> – trīsreiz svarīgāks. Praksē svarus nosaka eksperti, aptaujas vai statistiskas metodes. Indeksu aprēķina kā svērto vidējo: <span class="formula">I = Σ w<sub>i</sub>·x<sub>i,norm</sub> / Σ w<sub>i</sub> · 100</span>, kur:</p>
+    <ul class="vars"><li><b>I</b> – teritorijas saliktais attīstības potenciāla indekss (0–100);</li><li><b>i</b> – rādītāja numurs (1., 2., 3. …);</li><li><b>w<sub>i</sub></b> – i-tā rādītāja svars (0–3);</li><li><b>x<sub>i,norm</sub></b> – i-tā rādītāja normalizētā vērtība (0–1);</li><li><b>Σ</b> – summa pa visiem rādītājiem.</li></ul>
+  </div>
+  <div class="task" id="a1"></div>
+  <div class="task" id="a2"></div>
+  <div class="task" id="a3"></div>
+  <div class="task" id="a4"></div>
+  </div>
+  <div class="next"><button class="btn fill" data-next="b">Tālāk: Prognoze →</button></div>
+</section>
+
+<!-- ========== PROGNOZE ========== -->
+<section class="view wrap" id="v-b" hidden>
+  <h2 class="h2">Attīstības scenāriji</h2>
+  <p class="sub">Jūs izstrādājat četrus iedzīvotāju skaita scenārijus līdz 2035. gadam pēc scenāriju matricas 2×2 metodes un pārbaudāt, cik precīzs ir šāds aprēķins. Scenārijs nav prognoze: tas apraksta vienu iespējamu nākotni, ja izpildās noteikti pieņēmumi.</p>
+  <div id="b-gate"></div>
+  <div id="b-body">
+  <div class="task">
+    <h3>Kas ir scenāriju matrica 2×2</h3>
+    <p><b>Kas tā ir.</b> Scenāriju matrica ir stratēģiskās plānošanas metode, kurā nākotni apraksta ar diviem galvenajiem nenoteiktības faktoriem. Katram faktoram ir divi poli: labvēlīgais (A) un nelabvēlīgais (B). Abus faktorus novieto uz divām asīm, un iegūst četrus kvadrantus – četrus atšķirīgus, bet loģiskus nākotnes scenārijus: AA, AB, BA un BB.</p>
+    <p><b>Kāpēc to izmanto.</b> Nākotni nevar precīzi paredzēt. Viena prognoze rada maldīgu pārliecību; četri scenāriji parāda iespējamo diapazonu – no labākā līdz sliktākajam. Pašvaldība var plānot rīcību, kas der vairākos scenārijos, un sagatavoties arī nelabvēlīgajam.</p>
+    <p><b>Asis – dzinējspēki, nevis sekas.</b> Reālajā plānošanā matricas asis ir ārēji nenoteiktības dzinējspēki: piemēram, ekonomiskā izaugsme un investīcijas, valsts reģionālā politika, attālinātā darba izplatība, liela uzņēmuma slēgšana pret jauna tehnoloģiju parka atvēršanu. Dabiskais pieaugums un migrācija ir šo dzinējspēku sekas – modeļa parametri, kas mainās atkarībā no tā, kurš scenārijs īstenojas. Tāpēc vispirms izdomā, kas notiek (piemēram, „rūpnīca slēgta” vai „atvērts tehnoloģiju parks”), un tikai pēc tam to pārvērš dabiskā pieauguma un migrācijas likmēs (‰). Šajā darbā faktori „Migrācija” un „Dzimstība” ir mācību vienkāršojums: ja tos izvēlaties, padomājiet, kādi cēloņi varētu izraisīt to labvēlīgo vai nelabvēlīgo attīstību.</p>
+    <p><b>Reālistisks dabiskā pieauguma koridors.</b> 2021–2025 dabiskais pieaugums pusei Latvijas teritoriju bija no −11 līdz −7 ‰ gadā (mediāna −8,4 ‰), Latgalē – līdz −18 ‰, un tikai dažos Pierīgas novados tuvu nullei vai pozitīvs. To nosaka iedzīvotāju vecuma struktūra, kas mainās lēni. Tāpēc teritorija, kurā tas ir −10 ‰, līdz 2035. gadam nevar sasniegt, piemēram, +5 ‰ – pat labvēlīgākajā scenārijā likme var uzlaboties tikai par dažām promilēm.</p>
+    <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>(t − 2026)</sup></span>, kur:</p>
+    <ul class="vars"><li><b>P<sub>t</sub></b> – iedzīvotāju skaits gada t sākumā;</li><li><b>P<sub>2026</sub></b> – iedzīvotāju skaits 2026. gada sākumā (pēdējie faktiskie dati);</li><li><b>r</b> – gada izmaiņu likme: (dabiskais pieaugums + migrācijas saldo, ‰) / 1000;</li><li><b>t</b> – gads (2027 … 2035), <b>t − 2026</b> – cik gadu pagājis kopš 2026.</li></ul>
+    <p>Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
+  </div>
+  <div class="task" id="b1"></div>
+  <div class="task" id="b2"></div>
+  <div class="task" id="b3"></div>
+  <div class="task" id="b4"></div>
+  <div class="task" id="b5"></div>
+  <div class="task" id="b6"></div>
+  </div>
+  <div class="next"><button class="btn fill" data-next="r">Tālāk: Atskaite →</button></div>
+</section>
+
+<!-- ========== ATSKAITE ========== -->
+<section class="view wrap" id="v-r" hidden>
+  <h2 class="h2">Atskaite un saglabāšana</h2>
+  <p class="sub">Atskaiti jums nav jāraksta: to sagatavo lietotne no jūsu datiem, kartēm, izvēlēm un rezultātiem. Jums tā jāizlasa, jāapstiprina un jāsaglabā.</p>
+  <div class="grid2">
+    <div>
+      <div class="task">
+        <h3>Kas jāizdara</h3>
+        <ol>
+          <li>Pārbaudiet vārdu un uzvārdu: <input class="in" id="who2" style="margin-top:4px"></li>
+          <li>Pārbaudiet punktu tabulu. Ja kāds uzdevums nav izpildīts, varat pie tā atgriezties.</li>
+          <li>Izlasiet atskaiti zemāk un atzīmējiet piekrišanu.</li>
+          <li><b>Lejupielādējiet PDF – tas ir obligāti</b> – un nosūtiet to pasniedzējai.</li>
+          <li>Sev lejupielādējiet DOCX (rediģējams) un, ja vēlaties, Excel failu ar visiem datiem.</li>
+          <li>Lejupielādējiet prezentāciju par savu teritoriju (PPTX): ko darījāt, galvenie rādītāji, stiprās un vājās puses, indekss, scenāriji un secinājumi. To var papildināt un izmantot gala prezentācijā.</li>
+          <li>Gala prezentācijai (StoryMap) lejupielādējiet attēlus (ZIP) un izmantojiet tekstu no atskaites sadaļas „Gala prezentācijai (StoryMap)”: tēma, rezultāti, dati, metodes un praktiskais pielietojums. Tikai attēli bez paskaidrojuma nepietiek.</li>
+        </ol>
+        <div class="opts" style="margin:10px 0"><label><input type="checkbox" id="agree"> Esmu izlasījis(-usi) atskaiti un piekrītu secinājumiem</label></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+          <button class="btn fill" id="dl-pdf">Lejupielādēt PDF</button>
+          <button class="btn" id="dl-docx">Lejupielādēt DOCX</button>
+          <button class="btn" id="dl-xlsx">Lejupielādēt Excel</button>
+          <button class="btn" data-pptx="1">Lejupielādēt prezentāciju (PPTX)</button>
+          <button class="btn" data-imgzip="1">Lejupielādēt attēlus (ZIP)</button>
+        </div>
+        <div id="dl-msg" class="msg"></div>
+        <div class="panel">
+          <p style="margin:0"><b>PDF failu nosūtiet pasniedzējai uz e-pastu, kas paziņots nodarbībā</b></p>
+          <p class="note" style="margin:4px 0 0">Vēstules tēmā: „IV0597 praktiskais darbs – Uzvārds Vārds”. Darbs tiek ieskaitīts pēc nosūtītā PDF faila: tajā uzskaitītie uzdevumi un punkti ir jūsu vērtējums. PDF tekstu mainīt nevar; savus secinājumus varat pievienot DOCX failā.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px"><button class="btn small" data-progsave="1">Saglabāt darbu (.json)</button><label class="btn small ghost" style="cursor:pointer">Ielādēt saglabāto darbu<input type="file" accept=".json,application/json" data-progload="1" hidden></label></div>
+        <div class="msg prog-msg"></div>
+      </div>
+    </div>
+    <div>
+      <div class="task">
+        <h3>Vērtējums <span class="pt" id="pt-tot"></span></h3>
+        <div class="scroll"><table id="pts"></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <h3>Atskaites priekšskatījums</h3>
+    <div class="panel" id="rep" style="max-height:900px;overflow:auto"></div>
+  </div>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script src="extra.js"></script>
+<script src="geodati.js"></script>
+<script src="geo.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="app.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
