@@ -69,6 +69,9 @@ for (const ter of TERR) {
     await answer(p, "b4a"); await answer(p, "b4b");
     await p.selectOption("#likely", "1");
     const need = await p.evaluate(() => { const X = scen(); return Math.round(-X.sc[1].r * X.P0); });
+    { const sm = p.locator("summary", { hasText: "Padoms: kā to aprēķināt" }); await sm.scrollIntoViewIfNeeded(); await sm.click(); await p.waitForTimeout(1500);
+      assert.equal(await p.evaluate(() => document.querySelector("details[data-inst=b5tip]").open), true, "padoms B5 aizveras pats");
+      if (process.env.SHOT) await p.locator("details[data-inst=b5tip]").screenshot({ path: process.env.SHOT }); }
     await p.fill("#b5x", String(need)); await p.click("[data-lockb5]");
     await p.selectOption("#mer", { index: 1 });
     await answer(p, "b6");
