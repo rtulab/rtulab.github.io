@@ -361,8 +361,8 @@ const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
 function PAL(light) {
   const d = !light && isDark();
-  return d ? { bg: "#0a0d18", ink: "#e9ecf5", mut: "#9aa1b3", line: "#262c3d", grid: "#1e2333", co: "#6a88ff", sc: ["#4cd18a", "#6a88ff", "#f08a4b", "#ff8a80"], pol: "#a594f2", hl: "#ff4f7b", nodata: "#3a4157" }
-    : { bg: "#ffffff", ink: "#0b0d12", mut: "#596072", line: "#dde1ea", grid: "#eef0f4", co: "#1240e0", sc: ["#0b7a3b", "#1240e0", "#d9580f", "#b3261e"], pol: "#6a4ce2", hl: "#e0004d", nodata: "#c9ced8" };
+  return d ? { bg: "#0a1514", ink: "#e6efee", mut: "#9db0ae", line: "#23403d", grid: "#152a28", co: "#3fd0b3", sc: ["#3fd0b3", "#4fc3ea", "#ffc832", "#e276c4"], pol: "#c39ad8", hl: "#ff4f7b", nodata: "#2c4643" }
+    : { bg: "#ffffff", ink: "#0b1212", mut: "#5a6767", line: "#d5e0de", grid: "#ecf2f1", co: "#005551", sc: ["#00857a", "#0081a8", "#d08a00", "#b72e91"], pol: "#8b5ba4", hl: "#e0004d", nodata: "#c8d4d2" };
 }
 const FONT = 'Inter, "Helvetica Neue", Arial, sans-serif';
 function niceTicks(lo, hi, n) {

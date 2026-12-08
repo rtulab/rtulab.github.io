@@ -8,20 +8,20 @@
 <meta name="claude:search" content="Praktiskā darba lietotne reģionālās attīstības kursam: students augšupielādē statistikas datus un robežas, zīmē karstuma kartes, veido saliktu attīstības potenciāla indeksu un četrus iedzīvotāju skaita scenārijus vienai Latvijas teritorijai. Lietotne pati vērtē uzdevumus un izveido atskaiti PDF, DOCX un Excel formātā. Zila galvene ar cilnēm, uzdevumu kartītes un interaktīvi grafiki.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE a calm university worksheet: instructions, tasks and live tools for one municipality
    IDEA a statistics-yearbook datasheet that students fill in like a lab notebook
    PICTURE heat maps of Latvia, a ranked bar list, the student's four population scenarios
-   COLOUR white ground, cobalt strip and marks, pale cobalt task cards; viridis on maps
-   TYPE Space Grotesk 600 for titles and figures, Inter for text
+   COLOUR RTU: white ground, dark teal strip with RTU logo and pattern, pale teal task cards; viridis on maps
+   TYPE Inter 700 for titles and figures, Inter for text
    LAYOUT cobalt strip with title, territory picker, score and tabs; task cards with tools inside; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#596072,#9aa1b3);--line:light-dark(#dde1ea,#262c3d);--zone:light-dark(#eef2ff,#121831);--co:light-dark(#1240e0,#6a88ff);--bar:light-dark(#c5cad6,#3a4157);--s1:light-dark(#0b7a3b,#4cd18a);--s2:light-dark(#1240e0,#6a88ff);--s3:light-dark(#d9580f,#f08a4b);--s4:light-dark(#b3261e,#ff8a80);--s5:light-dark(#6a4ce2,#a594f2);--ok:light-dark(#0b7a3b,#4cd18a);--warn:light-dark(#b3261e,#ff8a80);--amber:light-dark(#8a5a00,#f2c14e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1514);--ink:light-dark(#0b1212,#e6efee);--mut:light-dark(#5a6767,#9db0ae);--line:light-dark(#d5e0de,#23403d);--zone:light-dark(#eef4f3,#10211f);--co:light-dark(#005551,#3fd0b3);--bar:light-dark(#c5cad6,#3a4157);--s1:light-dark(#0b7a3b,#4cd18a);--s2:light-dark(#0081a8,#4fc3ea);--s3:light-dark(#d9580f,#f08a4b);--s4:light-dark(#b3261e,#ff8a80);--s5:light-dark(#8b5ba4,#c39ad8);--ok:light-dark(#0b7a3b,#4cd18a);--warn:light-dark(#b3261e,#ff8a80);--amber:light-dark(#8a5a00,#f2c14e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1,h2,h3,h4{font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -38,15 +38,17 @@ a{color:var(--co)}
 <body>
 
 <style>
-.strip{background:#1240e0;color:#fff;padding-block:20px 0}
+.strip{background:#005451 url(img/rtu_josla.jpg) center bottom/cover no-repeat;color:#fff;padding-block:18px 0}
+.brand{display:flex;gap:18px;align-items:center}.brand img{height:62px;width:auto;flex:none}
+@media(max-width:720px){.brand img{height:46px}}
 .strip .top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 24px;align-items:end}
 .strip h1{font-size:clamp(24px,3.2vw,36px);text-wrap:balance}
-.strip p{margin:6px 0 0;color:#d8e0ff;font-size:15px}
-.pick label{display:block;font-size:13px;color:#d8e0ff;margin-bottom:4px}
+.strip p{margin:6px 0 0;color:#cfe6e3;font-size:15px}
+.pick label{display:block;font-size:13px;color:#cfe6e3;margin-bottom:4px}
 .pick select{min-height:44px;min-width:230px;border:0;border-radius:6px;padding:0 10px;background:#fff;color:#0b0d12}
-.score{text-align:right;font-family:"Space Grotesk",sans-serif}
+.score{text-align:right;font-family:Inter,Arial,sans-serif}
 .score b{display:block;font-size:34px;line-height:1}
-.score span{font:13px Inter,sans-serif;color:#d8e0ff}
+.score span{font:13px Inter,sans-serif;color:#cfe6e3}
 .tabs{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
 .tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#fff;cursor:pointer;font-weight:500}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
@@ -56,10 +58,10 @@ a{color:var(--co)}
 </style>
 <header class="strip">
   <div class="wrap top">
-    <div>
+    <div class="brand"><img src="img/rtu_logo.png" alt="Rīgas Tehniskā universitāte" width="72" height="60"><div>
       <h1>Teritoriālās attīstības potenciāls un scenāriji</h1>
       <p>Praktiskais darbs kursā IV0597 „Reģionu attīstības sociālekonomiskā analīze, plānošana un organizēšana”</p>
-    </div>
+    </div></div>
     <div class="pick"><label for="ter">Mana teritorija</label><select id="ter"></select></div>
     <div class="score"><b id="sc-top">0</b><span>punkti no 100</span></div>
   </div>
@@ -103,7 +105,7 @@ textarea{width:100%;min-height:90px;line-height:1.5;background:var(--bg);border:
 .msg{font-size:14px;margin:6px 0;font-weight:500}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--warn)}.msg.warn{color:var(--amber)}
 .msg ul{margin:4px 0;padding-left:20px}
-.formula{font-family:"Space Grotesk",sans-serif;background:var(--bg);border-radius:6px;padding:6px 10px;font-size:15px;margin:6px 0;display:inline-block}
+.formula{font-family:Inter,Arial,sans-serif;background:var(--bg);border-radius:6px;padding:6px 10px;font-size:15px;margin:6px 0;display:inline-block}
 .q{margin:12px 0 4px}
 .q .qt{font-weight:600;font-size:15px;margin-bottom:6px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,10 +125,10 @@ textarea{width:100%;min-height:90px;line-height:1.5;background:var(--bg);border:
 .hl td{background:color-mix(in srgb,var(--co) 12%,transparent);font-weight:600}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .wt{display:grid;grid-template-columns:minmax(0,1fr) 110px 1.6em;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
-.wt input{width:100%;accent-color:var(--co)}.wt output{font-weight:700;text-align:right;font-family:"Space Grotesk",sans-serif}
+.wt input{width:100%;accent-color:var(--co)}.wt output{font-weight:700;text-align:right;font-family:Inter,Arial,sans-serif}
 .mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .qd{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px}
-.qd .qh{font-size:14px;margin-bottom:6px}.qd .qh b{font-family:"Space Grotesk",sans-serif;font-size:17px;margin-right:4px;color:var(--c)}
+.qd .qh{font-size:14px;margin-bottom:6px}.qd .qh b{font-family:Inter,Arial,sans-serif;font-size:17px;margin-right:4px;color:var(--c)}
 .sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px;margin-top:6px}
 .sl input{width:100%;accent-color:var(--c)}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 @media(max-width:640px){.mx{grid-template-columns:1fr}}
@@ -145,7 +147,7 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
 .vars{margin:4px 0 10px;padding-left:20px;font-size:14px;color:var(--mut,#4a4f6a)}
 .vars li{margin:2px 0}
 .next{display:flex;justify-content:flex-end;margin-top:20px}
-.pubnote{background:#fff3d6;color:#3d2a00;padding:10px 0;font-size:15px}
+.pubnote{background:#fff3d6;color:#3d2a00;padding:10px 0;font-size:15px}.pubnote a{color:#005551}
 @media(max-width:600px){table.stack tr{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line);padding:6px 0}table.stack td,table.stack th{border:0;padding:2px 4px;text-align:left;white-space:normal}}
 </style>
 

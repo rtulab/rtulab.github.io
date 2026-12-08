@@ -275,8 +275,8 @@ function layoutPages(B) {
     lines.forEach(l => { if (y + lh > BOT) newPage(); l.forEach(tk => { ctx.font = tk.b ? FB : FN; ctx.fillStyle = color; ctx.fillText(tk.w, M + (indent || 0) + tk.x, y + size); }); y += lh; });
   };
   B.forEach((b, bi) => {
-    if (b.k === "h1") { text([{ t: b.s, b: 1 }], 24, 30, "#1240e0"); y += 6; }
-    else if (b.k === "h2") { const nxt = B[bi + 1]; if (y + 40 + (nxt && nxt.k === "img" ? 200 : 60) > BOT) newPage(); else y += 12; text([{ t: b.s, b: 1 }], 17, 23, "#0b0d12"); ctx.fillStyle = "#1240e0"; ctx.fillRect(M, y + 1, 40, 2.5); y += 10; }
+    if (b.k === "h1") { text([{ t: b.s, b: 1 }], 24, 30, "#005551"); y += 6; }
+    else if (b.k === "h2") { const nxt = B[bi + 1]; if (y + 40 + (nxt && nxt.k === "img" ? 200 : 60) > BOT) newPage(); else y += 12; text([{ t: b.s, b: 1 }], 17, 23, "#0b0d12"); ctx.fillStyle = "#005551"; ctx.fillRect(M, y + 1, 40, 2.5); y += 10; }
     else if (b.k === "h3") { const nxt = B[bi + 1]; if (y + 30 + (nxt && nxt.k === "img" ? 220 : 40) > BOT) newPage(); else y += 6; text([{ t: b.s, b: 1 }], 13.5, 19, "#0b0d12"); y += 2; }
     else if (b.k === "p") { text((b.lead ? [{ t: b.lead, b: 1 }] : []).concat([{ t: b.s }]), 11.5, 16.5, "#1a1d24"); y += 6; }
     else if (b.k === "note") { text([{ t: b.s }], 9.5, 13.5, "#596072"); y += 6; }
@@ -312,7 +312,7 @@ function layoutPages(B) {
       const drawRow = (cells, bold, bg) => {
         const L = cells.map((c, i) => cellLines(c, W[i], bold || (b.kv && i === 0)));
         const h = Math.max(...L.map(l => l.length)) * lh + 2 * pad - 2;
-        if (y + h > BOT) { newPage(); if (!b.kv && !bold) drawRow(b.head, true, "#eef2ff"); }
+        if (y + h > BOT) { newPage(); if (!b.kv && !bold) drawRow(b.head, true, "#eef4f3"); }
         if (bg) { ctx.fillStyle = bg; ctx.fillRect(M, y, CW, h); }
         let x = M;
         L.forEach((lines, i) => {
@@ -323,7 +323,7 @@ function layoutPages(B) {
         ctx.strokeStyle = "#dde1ea"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(M, y + h); ctx.lineTo(M + CW, y + h); ctx.stroke();
         y += h;
       };
-      if (!b.kv) drawRow(b.head, true, "#eef2ff");
+      if (!b.kv) drawRow(b.head, true, "#eef4f3");
       b.rows.forEach((r, ri) => drawRow(r, b.bold === ri, b.bold === ri ? "#f4f6fb" : null));
       y += 10;
     }
@@ -369,7 +369,7 @@ async function makeDOCX() {
       ch.push(new Paragraph({ spacing: { after: 120 }, children: [] }));
     }
     else if (b.k === "t") {
-      const mk = (cells, head, bold) => new TableRow({ tableHeader: head, children: cells.map((c, i) => new TableCell({ shading: head ? { type: ShadingType.CLEAR, color: "auto", fill: "EEF2FF" } : undefined, children: [new Paragraph({ alignment: (b.num || []).includes(i) ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [new TextRun({ text: String(c), bold: head || bold || (b.kv && i === 0), size: 19 })] })] })) });
+      const mk = (cells, head, bold) => new TableRow({ tableHeader: head, children: cells.map((c, i) => new TableCell({ shading: head ? { type: ShadingType.CLEAR, color: "auto", fill: "EEF4F3" } : undefined, children: [new Paragraph({ alignment: (b.num || []).includes(i) ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [new TextRun({ text: String(c), bold: head || bold || (b.kv && i === 0), size: 19 })] })] })) });
       const rows = (b.kv ? [] : [mk(b.head, true)]).concat(b.rows.map((r, ri) => mk(r, false, b.bold === ri)));
       ch.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }));
       ch.push(new Paragraph({ spacing: { after: 120 }, children: [] }));
@@ -393,7 +393,7 @@ async function makeXLSX(sheets) {
   z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
   z.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.replace(/[\\/?*[\]:]/g, " ").slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`);
   z.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
-  z.file("xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  z.file("xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF4F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   sheets.forEach((s, si) => {
     const widths = []; s.rows.forEach(r => (r || []).forEach((c, i) => { widths[i] = Math.max(widths[i] || 6, Math.min(60, String(c == null ? "" : c).length + 2)); }));
     const rows = s.rows.map((r, ri) => `<row r="${ri + 1}">${(r || []).map((c, ci) => { if (c == null || c === "") return ""; const ref = colName(ci) + (ri + 1), st = (s.head || []).includes(ri) ? ' s="1"' : (s.bold || []).includes(ri) ? ' s="2"' : ""; return typeof c === "number" && isFinite(c) ? `<c r="${ref}"${st}><v>${c}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xmlEsc(c)}</t></is></c>`; }).join("")}</row>`).join("");
