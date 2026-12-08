@@ -619,6 +619,8 @@ const FACT = [
     hint: n => `vidējais vecums ${fx(EX.vec[n])} gadi (mediāna ${fx(median(NAMES.map(m => EX.vec[m])))}); demogrāfiskā slodze ${f0(EX.slod[n])}` },
 ];
 const QN = ["AA", "AB", "BA", "BB"];
+// slīdņu robežas B3: pagātnes diapazons ar rezervi
+function scBounds(t) { const rs = refStats(t); return { nmin: Math.floor(Math.min(-20, rs.nmin - 8)), nmax: Math.ceil(Math.max(10, rs.nmax + 8)), mmin: Math.floor(Math.min(-25, rs.mmin - 12)), mmax: Math.ceil(Math.max(25, rs.mmax + 12)) }; }
 const MEAS = ["Mājokļu būvniecība", "Jaunas darbvietas un investīcijas", "Atbalsts ģimenēm ar bērniem", "Remigrācijas programma", "Pakalpojumu pieejamības uzlabošana"];
 const r1 = x => Math.round(x * 10) / 10;
 function ensureSc() {
@@ -955,7 +957,7 @@ function renderB() {
     <div class="scroll"><table class="stack"><tr><th>Faktors</th><th class="l">A – labvēlīgais pols</th><th class="l">B – nelabvēlīgais pols</th><th class="l">${esc(S.ter)}: dati</th></tr>${FACT.map(f => `<tr${f.k === S.f1 || f.k === S.f2 ? ' class="hl"' : ""}><td>${esc(f.n)}</td><td class="l">${esc(f.a)}</td><td class="l">${esc(f.b)}</td><td class="l note">${esc(f.hint(S.ter))} (${f.src})</td></tr>`).join("")}</table></div>
     <div class="row"><div><label for="f1">1. faktors</label>${fs("f1")}</div><div><label for="f2">2. faktors</label>${fs("f2")}</div></div>
     ${S.f1 && S.f1 === S.f2 ? `<p class="msg warn">Izvēlieties divus dažādus faktorus.</p>` : ""}`;
-  const rs = refStats(t), nmin = Math.floor(Math.min(-20, rs.nmin - 8)), nmax = Math.ceil(Math.max(10, rs.nmax + 8)), mmin = Math.floor(Math.min(-25, rs.mmin - 12)), mmax = Math.ceil(Math.max(25, rs.mmax + 12));
+  const rs = refStats(t), { nmin, nmax, mmin, mmax } = scBounds(t);
   $("b3").innerHTML = `<h3>B3. Četri scenāriji ${ptLab("B3")}</h3>
     <p class="th"><b>Teorija.</b> Katrs kvadrants ir viena iespējamā nākotne: <b>AA</b> – abi faktori attīstās labvēlīgi, <b>BB</b> – abi nelabvēlīgi, <b>AB</b> un <b>BA</b> – jaukti. Katram kvadrantam jūs pieņemat dabiskā pieauguma un migrācijas likmi. Saprātīgas likmes balstās pagātnes datos: labvēlīgajā scenārijā – tuvu labākajiem pēdējo gadu rādītājiem, nelabvēlīgajā – tuvu sliktākajiem. Lielas novirzes no pagātnes jāpamato (piemēram, liela rūpnīca vai jauns dzīvojamais rajons). Īpaši uzmanīgi ar dabisko pieaugumu: to nosaka iedzīvotāju vecuma struktūra, kas mainās lēni, tāpēc 10 gadu laikā tas nevar strauji kļūt no stipri negatīva par pozitīvu. Lielākajā daļā Latvijas teritoriju tas ir stabili negatīvs.</p>
     <p>Orientieris – 2021–2025: dabiskais pieaugums vidēji ${sg(rs.nm)} ‰ (no ${sg(rs.nmin)} līdz ${sg(rs.nmax)}), migrācijas saldo vidēji ${sg(rs.mm)} ‰ (no ${sg(rs.mmin)} līdz ${sg(rs.mmax)}).</p>

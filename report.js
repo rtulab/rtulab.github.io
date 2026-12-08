@@ -35,6 +35,58 @@ function reportImages() {
   return im;
 }
 
+/* ================= kopsavilkuma dati (prezentācijai un atskaitei) ================= */
+const strip = l => l.replace(/, .*$/, "");
+function sumData() {
+  const t = S.ter, T = byN(t), dataOk = DSK.every(dsOk), med = f => median(NAMES.map(f));
+  const nHm = HM.filter(h => (S.hm[h.k] || {}).drawn).length, nDm = DM.filter(d => { const st = S.dm[d.k] || {}; return st.o === d.o && st.u === d.u; }).length;
+  const nInd = dataOk ? inds().filter(i => S.w[i.k] > 0).length : 0, nCol = COL.filter(c => colOk(c.k)).length;
+  const did = [
+    ["Datu vākšana", `Lejupielādēju un pārbaudīju 3 tabulas no CSP datubāzes un ielādēju ${nCol} ekonomiskos rādītājus`],
+    ["Telpiskie dati", "Izpētīju pakalpojumu pieejamību pēc OpenStreetMap datiem un izvērtēju datu kvalitāti"],
+    ["Kartes", `Ielādēju teritoriju robežas un uzzīmēju ${nHm} karstuma kartes (ekonomiskie rādītāji) un ${nDm} blīvuma kartes (telpiskie dati)`],
+    ["Novērtējums", "Noteicu teritorijas stiprās un vājās puses pēc 12 rādītājiem"],
+    ["Indekss", `Izveidoju saliktu attīstības potenciāla indeksu no ${nInd} rādītājiem ar saviem svariem`],
+    ["Scenāriji", "Izstrādāju 4 scenārijus līdz 2035. gadam, pārbaudīju metodi un aprēķināju rīcībpolitikas mērķi"],
+  ];
+  const tiles = [[f0(T.p[10]), "iedzīvotāji 2026. gada sākumā", `${sg((T.p[10] / T.p[0] - 1) * 100)} % kopš 2016`, f0(T.p[0]) + " (2016)"]];
+  tiles.push([f0(T.s[4]) + " €", "neto darba samaksas mediāna, 2025", `Latvijā (mediāna): ${f0(med(n => byN(n).s[4]))} €`, f0(med(n => byN(n).s[4])) + " €"]);
+  [["bezd", "bezdarba līmenis, 2025", " %"], ["vec", "iedzīvotāju vidējais vecums, 2026", " gadi"], ["ikp", "IKP uz vienu iedzīvotāju, 2023", " €"], ["dz", "jaunie dzīvokļi 2021–2025 uz 1000 iedz.", ""]].forEach(([k, l, u]) => { if (colOk(k)) { const c = COLK[k]; tiles.push([fx(c.f(t), c.d) + u, l, `Latvijā (mediāna): ${fx(med(c.f), c.d)}${u}`, fx(med(c.f), c.d) + u]); } });
+  const o = { t, T, dataOk, did, tiles: tiles.slice(0, 6) };
+  if (!dataOk) return o;
+  const grp = { s: [], m: [], v: [] };
+  SWK.forEach(k => { if (INDK[k].g === "ex" && !colOk(k)) return; grp[swRight(k, t).c].push(strip(INDK[k].l)); });
+  const L = inds(), R = compute(L, null, "mm"), me = R.ok.find(r => r.n === t), mz = rankOf(compute(L, null, "z"), t);
+  const used = L.filter(i => S.w[i.k] > 0), sens = used.map(i => ({ i, d: Math.abs(me.rk - rankOf(compute(L, { [i.k]: 0 }, "mm"), t)) })).sort((a, b) => b.d - a.d);
+  const top = L.filter(i => S.w[i.k] === Math.max(...L.map(x => S.w[x.k])) && S.w[i.k] > 0).map(i => strip(i.l));
+  const X = scen(), fa = fLab(0), fb = fLab(1), rs = refStats(T), bd = scBounds(T), axes = !!(S.f1 && S.f2);
+  const p35 = X.sc.map(x => x.p35), best = X.sc[p35.indexOf(Math.max(...p35))], worst = X.sc[p35.indexOf(Math.min(...p35))];
+  const lk = S.likely === "" || S.likely == null ? null : +S.likely;
+  const pastMig = mean(hist(T).filter(r => r.y >= 2021).map(r => r.mi));
+  const need = lk != null ? -X.sc[lk].r * X.P0 : null;
+  const concl = [
+    `${t} manā attīstības potenciāla indeksā ir ${me.rk}. vietā no 42 – ${THIRDS[third(me.rk)]}.`,
+    grp.s.length ? `Stiprās puses: ${grp.s.slice(0, 4).map(lc1).join(", ").replace(/\.$/, "")}.` : "Izteiktu stipro pušu nav – teritorija ir tuvu vidējam.",
+    grp.v.length ? `Vājās puses: ${grp.v.slice(0, 4).map(lc1).join(", ").replace(/\.$/, "")}.` : "Izteiktu vājo pušu nav.",
+    `Līdz 2035. gadam iedzīvotāju skaits var mainīties no ${sg(worst.pct)} % (${worst.q}) līdz ${sg(best.pct)} % (${best.q}).`,
+  ];
+  return Object.assign(o, { grp, L, me, mz, used, sens, top, X, fa, fb, rs, bd, axes, best, worst, lk, pastMig, need, concl });
+}
+// kartes kopsavilkumam: ekonomiskās, demogrāfiskās un blīvuma
+function mapPicks(im) {
+  const t = S.ter, note = (vals, dec) => { const f = n => vals[n], v = f(t); return num(v) ? `${t}: ${fx(v, dec)} · Latvijas mediāna: ${fx(median(NAMES.map(f)), dec)} · ${indRank(f, t, 1)}. vieta no 42 (1 – augstākā vērtība)` : ""; };
+  const hmItem = k => { const h = HM.find(x => x.k === k), st = S.hm[k] || {}; if (!h || !st.drawn || !im.hm[k] || !st.m) return null; return { c: im.hm[k], head: h.head, note: note(measVals(st.m, st.y), measDec(st.m)) }; };
+  const dmItem = k => { const st = S.dm[k] || {}; if (!im.dm[k] || !st.o || !st.u) return null; return { c: im.dm[k], head: `${OBJ[st.o].l.replace(/ \(.*\)$/, "")} ${UNITS[st.u]}`, note: note(Object.fromEntries(NAMES.map(n => [n, objVal(st.o, st.u, n)])), st.u === "sk" ? 0 : 2) }; };
+  return {
+    eco: ["h3", "h7", "h5", "h6", "h8", "h4", "h9"].map(hmItem).filter(Boolean).slice(0, 4),
+    dem: ["h10", "h1", "h2", "h11", "h12"].map(hmItem).filter(Boolean).slice(0, 2),
+    dms: ["d1", "d2", "d3", "d5", "d7", "d4", "d6", "d8"].map(dmItem).filter(Boolean).slice(0, 4),
+  };
+}
+const SC_WHAT = "Iedzīvotāju skaits ir galvenais rādītājs teritorijas plānošanā: no tā atkarīgs, cik skolu, bērnudārzu, darbvietu, mājokļu un veselības aprūpes pakalpojumu teritorijai vajadzēs.";
+const SC_HOW = "Nākotni nevar zināt precīzi, tāpēc netiek veidota viena prognoze, bet četri iespējamie scenāriji – no labvēlīgākā līdz nelabvēlīgākajam. Tā redzams diapazons, kurā iedzīvotāju skaits var mainīties.";
+const scBoundsTxt = d => `dabiskais pieaugums no ${sg(d.bd.nmin, 0)} līdz ${sg(d.bd.nmax, 0)} ‰, migrācijas saldo no ${sg(d.bd.mmin, 0)} līdz ${sg(d.bd.mmax, 0)} ‰`;
+
 /* ================= atskaites saturs ================= */
 const plural = (n, a, b) => (n % 10 === 1 && n % 100 !== 11) ? a : b;
 function listLv(xs) { xs = xs.filter(Boolean); return xs.length <= 1 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " un " + xs[xs.length - 1]; }
@@ -46,7 +98,43 @@ function buildReport(im) {
   Pp("Praktiskais darbs kursā IV0597 „Reģionu attīstības sociālekonomiskā analīze, plānošana un organizēšana”. Tēma: reģionu attīstības virzieni, iespējamie scenāriji un teritoriālās attīstības potenciāls.");
   Tb(["", ""], [["Students", who], ["Teritorija", t || "(nav izvēlēta)"], ["Datums", nowStr()], ["Punkti", `${fp(tot)} no 100`]], { kv: 1 });
   // 2
-  H2("1. Datu avoti");
+  if (t) {
+    const D = sumData(), MP = mapPicks(im), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+    H2("1. Kopsavilkums");
+    Note("Īss pārskats par paveikto un galvenajiem rezultātiem (tāpat kā prezentācijā). Detalizēts apraksts pa uzdevumiem – 2.–6. sadaļā.");
+    H3("Ko es darīju");
+    Tb(["Nr.", "Solis", "Ko izdarīju"], D.did.map(([h, d], i) => [i + 1 + ".", h, d]));
+    H3(`${t} skaitļos`);
+    Tb(["Rādītājs", t, "Salīdzinājumam"], D.tiles.map(x => [cap(x[1]), x[0], x[2]]), { num: [1] });
+    if (MP.eco.length) {
+      H3("Galvenās kartes");
+      Imgs(MP.eco.slice(0, 2).map(x => ({ c: x.c, cap: `${x.head}. ${x.note}` })));
+      Pp("Visas karstuma kartes (ekonomiskie un demogrāfiskie rādītāji) un blīvuma kartes (telpiskie dati no OpenStreetMap) ir 4. sadaļā.");
+    }
+    if (D.dataOk) {
+      const { grp, me, mz, sens, top, X, fa, fb, rs, axes, best, worst, lk, need, pastMig } = D;
+      H3("Stiprās un vājās puses");
+      Pp(`Stiprās puses: ${grp.s.length ? listLv(grp.s.map(lc1)) : "nav izteiktu"}. Vājās puses: ${grp.v.length ? listLv(grp.v.map(lc1)) : "nav izteiktu"}. Tuvu Latvijas vidējam: ${grp.m.length} rādītāji. Vērtējums pēc vietas starp 42 teritorijām (trešdaļas).`);
+      H3("Attīstības potenciāls");
+      Pp(`${t} manā saliktajā attīstības potenciāla indeksā ir ${me.rk}. vietā no 42 (indekss ${fx(me.ix)} no 100, ${THIRDS[third(me.rk)]}); ar standartizāciju – ${mz}. vietā. Svarīgākie rādītāji manā vērtējumā: ${top.slice(0, 3).map(lc1).join(", ") || "–"}.` + (sens[0] && sens[0].d ? ` Vērtējums visvairāk balstās uz rādītāju „${strip(sens[0].i.l)}”.` : ""));
+      H3("Scenāriji līdz 2035. gadam");
+      Pp(`Cik iedzīvotāju ${t} būs 2035. gadā? ${SC_WHAT}`, "Ko prognozējam. ");
+      Pp(SC_HOW + ` Sākumpunkts: 2016–2026 iedzīvotāju skaits mainījās no ${f0(X.t.p[0])} līdz ${f0(X.P0)} (${sg((X.P0 / X.t.p[0] - 1) * 100)} %).`, "Kā. ");
+      Pp(axes ? `asis ir divi nenoteiktības faktori – „${fa.n}” (A – ${fa.a.toLowerCase()}, B – ${fa.b.toLowerCase()}) un „${fb.n}” (A – ${fb.a.toLowerCase()}, B – ${fb.b.toLowerCase()}). Pirmais burts apzīmē 1. faktoru, otrais – 2. faktoru: AA – abi attīstās labvēlīgi, BB – abi nelabvēlīgi, AB un BA – jaukti.` : "asis nav izvēlētas.", "Scenāriju matrica 2×2: ");
+      Pp(`dabiskā pieauguma un migrācijas likmes katram scenārijam iestatīju pats ar slīdņiem atļautajās robežās (${scBoundsTxt(D)}). Orientieris – pagātnes dati 2021–2025: dabiskais pieaugums vidēji ${sg(rs.nm)} ‰ (no ${sg(rs.nmin)} līdz ${sg(rs.nmax)}), migrācijas saldo vidēji ${sg(rs.mm)} ‰ (no ${sg(rs.mmin)} līdz ${sg(rs.mmax)}). Tas ir eksperiments „kas būtu, ja …”: aprēķins rāda, kā mainītos iedzīvotāju skaits, ja izvēlētās likmes saglabātos visus 10 gadus (P(t) = P(2026) · (1 + r)^(t − 2026), kur r = (dabiskais pieaugums + migrācija) / 1000).`, "Kā noteicu likmes: ");
+      Tb(["Scenārijs", "Pieņēmumi", "Dab. p., ‰", "Migr., ‰", "2035", "Izmaiņas"], X.sc.map((sc, i) => [sc.q + (scName(i) !== sc.q ? ` „${scName(i)}”` : ""), axes ? qLabel(sc.q) : "–", sg(S.sc[i].nat), sg(S.sc[i].mig), f0(sc.p35), sg(sc.pct) + " %"]), { num: [2, 3, 4, 5] });
+      Img(im.scen, "Iedzīvotāju skaits: faktiskais (2016–2026) un četri scenāriji (2026–2035).", 0.85);
+      Pp(`2035. gadā iedzīvotāju skaits būtu no ${f0(worst.p35)} (${worst.q}, ${sg(worst.pct)} %) līdz ${f0(best.p35)} (${best.q}, ${sg(best.pct)} %) – starpība ${f0(best.p35 - worst.p35)} iedzīvotāju. Metodes pārbaude uz pagātnes datiem deva kļūdu ${sg(X.errM)} % piecos gados, tāpēc rezultāts ir aptuvens.`, "Rezultāts. ");
+      if (lk != null) {
+        H3("Rīcībpolitikas mērķis");
+        Pp(`Visticamākais scenārijs, manuprāt, ir ${X.sc[lk].q}${scName(lk) !== X.sc[lk].q ? ` „${scName(lk)}”` : ""} (${sg(X.sc[lk].pct)} % līdz 2035. gadam). Lai 2035. gadā saglabātu 2026. gada iedzīvotāju skaitu, teritorijai katru gadu papildus ${need >= 0 ? "jāpiesaista" : "var zaudēt"} ap ${f0(Math.abs(need))} iedzīvotāju; salīdzinājumam – migrācijas saldo 2021–2025 vidēji ${sg(pastMig, 0)} cilvēku gadā. Pasākums: ${S.mer ? lc1(S.mer) : "nav izvēlēts"}.`);
+      }
+      H3("Secinājumi");
+      D.concl.forEach((c, i) => Pp(c, `${i + 1}. `));
+      Note("Šis ir mācību darbs – simulācija, nevis oficiāla prognoze.");
+    }
+  }
+  H2("2. Datu avoti");
   Tb(["Nr.", "Tabula", "Saglabātā saite", "Fails", "Statuss"], DSK.map(k => { const u = S.up[k] || {}; return [DS[k].nr, `${DS[k].code} ${DS[k].t}`, u.link || "–", u.file ? `${u.file} (${u.nrows} rindas)` : "–", u.status === "ok" ? `augšupielādēts ${u.at}` : u.status === "fb" ? `pievienots automātiski ${u.at}` : "nav ielādēts"]; }));
   H3("Ekonomisko rādītāju savākšana (2.4–2.11)");
   Tb(["Nr.", "Rādītājs", "Tabula", "Gads", "Savākts"], COL.map(c => [c.nr, c.l, c.code, c.y, colOk(c.k) ? S.col[c.k] : "nav"]));
@@ -55,7 +143,7 @@ function buildReport(im) {
   const T = byN(t), popRk = indRank(n => byN(n).p[10], t, 1);
   Pp(`${t} 2026. gada sākumā dzīvoja ${f0(T.p[10])} iedzīvotāju – ${popRk}. vieta pēc iedzīvotāju skaita starp 42 valstspilsētām un novadiem. Kopš 2016. gada iedzīvotāju skaits mainījies par ${sg((T.p[10] / T.p[0] - 1) * 100)} %.`, "Teritorija. ");
   // 3 ģeodati
-  H2("2. Ģeodati (OpenStreetMap, 2024)");
+  H2("3. Ģeodati (OpenStreetMap, 2024)");
   Note("OSM dati var būt neprecīzi vai nepilnīgi: daļa objektu var nebūt atzīmēta, daži objektu veidi atzīmēti nekonsekventi (piemēram, ārstu prakšu skaits ir 0 visās teritorijās). Rādītāji ar ⚠ jāinterpretē piesardzīgi.");
   Tb(["Rādītājs", t, "Mediāna", "Vieta"], DIST.map(x => { const f = n => GD[n][x.k]; return [x.l + (x.warn ? " ⚠" : ""), f0(f(t)), f0(median(NAMES.map(f))), indRank(f, t, -1) + "."]; }).concat(DENS.map(([o, l]) => { const f = n => objVal(o, "1000", n); return [l, fx(f(t), 2), fx(median(NAMES.map(f)), 2), indRank(f, t, 1) + "."]; })), { num: [1, 2, 3] });
   Note("Vieta: 1 – labākā (attālumiem – mazākais, objektiem – visvairāk uz 1000 iedzīvotājiem).");
@@ -65,7 +153,7 @@ function buildReport(im) {
   Pp(`1. jautājums (līdz kuram objektam teritorijā ir vistālāk): ${qRes("g1")}. 2. jautājums (attālums līdz skolai un mediāna): ${qRes("g2")}. 3. jautājums (ārstu prakses OSM datos): ${qRes("g3")}.`, "Atbildes: ");
   Img(im.gd, "Vidējais attālums no dzīvojamām ēkām līdz veikalam. Avots: OpenStreetMap, 2024.", 0.8);
   // 4 kartes
-  H2("3. Kartes");
+  H2("4. Kartes");
   H3("Reģionu robežas");
   Pp(S.geo && S.geo.status === "ok" ? `Robežas ielādētas no faila ${S.geo.file} (${S.geo.nrec} ieraksti), ${S.geo.at}.` : S.geo && S.geo.status === "fb" ? `Robežas pievienotas automātiski (${S.geo.at}); uzdevums netiek ieskaitīts.` : "Robežas nav ielādētas.");
   Img(im.outline, "Valstspilsētas un novadi; studenta teritorija izcelta. Avots: data.gov.lv.", 0.75);
@@ -91,7 +179,7 @@ function buildReport(im) {
   // 5 analīze
   let summ = {};
   if (DSK.every(dsOk)) {
-    H2("4. Teritoriālās attīstības potenciāls (Analīze)");
+    H2("5. Teritoriālās attīstības potenciāls (Analīze)");
     const L = inds(), R = compute(L, null, "mm"), Rz = compute(L, null, "z"), me = R.ok.find(r => r.n === t), mz = Rz.ok.find(r => r.n === t), used = L.filter(i => S.w[i.k] > 0);
     Pp(`Students izveidoja salikto indeksu no ${used.length} rādītājiem ar svariem no 0 līdz 3 (${used.filter(i => i.g === "geo").length ? "tostarp " + used.filter(i => i.g === "geo").length + " ģeodatu rādītāji" : "ģeodati netika iekļauti"}). Rādītāji normalizēti ar min–max metodi (0 – sliktākā, 1 – labākā vērtība), ņemot vērā virzienu; indekss ir svērtais vidējais, reizināts ar 100.`);
     Tb(["Rādītājs", "Virziens", "Svars", t, "Mediāna", "Avots"], L.map(i => [i.l + (i.warn ? " ⚠" : ""), dirOf(i) > 0 ? "+" : "−", String(S.w[i.k]), fx(i.f(t), i.d), fx(median(NAMES.map(i.f)), i.d), i.src]), { num: [1, 2, 3, 4] });
@@ -107,7 +195,7 @@ function buildReport(im) {
   }
   // 6 prognoze
   if (DSK.every(dsOk)) {
-    H2("5. Attīstības scenāriji (Prognoze)");
+    H2("6. Attīstības scenāriji (Prognoze)");
     const X = scen(), h = X.h, mxY = h.reduce((a, r) => r.mi > a.mi ? r : a, h[0]), neg = h.filter(r => r.y >= 2021).every(r => r.na < 0);
     Img(im.hist, "Iedzīvotāju skaits gada sākumā. Avots: CSP IRS031.", 0.85);
     const rs = refStats(X.t);
@@ -128,17 +216,6 @@ function buildReport(im) {
     } else Pp("Visticamākais scenārijs nav izvēlēts.", "Rīcībpolitikas mērķis. ");
     summ = Object.assign(summ, { X });
   }
-  // 7
-  H2("6. Kopsavilkums");
-  if (summ.me) {
-    const c = { s: [], v: [] }; SWK.forEach(k => { if (INDK[k].g === "ex" && !colOk(k)) return; const r = swRight(k, t); if (r.c !== "m") c[r.c].push(INDK[k].l.replace(/, .*$/, "").toLowerCase()); });
-    Pp(`${t} attīstības potenciāla indeksā ieņem ${summ.me.rk}. vietu no ${summ.K} ar min–max metodi un ${summ.mz.rk}. vietu ar standartizāciju. Teritorijas stiprās puses ir ${c.s.length ? listLv(c.s) : "nav izteiktas"}, vājās puses – ${c.v.length ? listLv(c.v) : "nav izteiktas"}.`);
-  }
-  if (summ.X) {
-    const X = summ.X, fa = fLab(0), fb = fLab(1);
-    Pp((S.f1 && S.f2 ? `Scenāriju matricā izmantoti faktori „${fa.n.toLowerCase()}” un „${fb.n.toLowerCase()}”. ` : "") + `Līdz 2035. gadam iedzīvotāju skaits labvēlīgākajā scenārijā (AA) būtu ${f0(X.sc[0].p35)} (${sg(X.sc[0].pct)} %), nelabvēlīgākajā (BB) – ${f0(X.sc[3].p35)} (${sg(X.sc[3].pct)} %).` + (summ.s ? ` Visticamākais, pēc studenta domām, ir ${summ.s.q} scenārijs.` : ""));
-  }
-  if (!summ.me && !summ.X) Pp("Kopsavilkums būs pieejams, kad 2. solī būs ielādēti dati.");
   H2("7. Gala prezentācijai (StoryMap)");
   Note("Šo sadaļu var izmantot StoryMap sadaļā par vieslektoru praktiskajiem darbiem. Attēlus lejupielādējiet ar pogu „Lejupielādēt attēlus (ZIP)”. DOCX failā tekstu var rediģēt un papildināt ar saviem secinājumiem.");
   Pp("Reģionu attīstības virzieni, iespējamie scenāriji un teritoriālās attīstības potenciāls – " + t + ".", "Praktiskā darba tēma. ");
@@ -437,7 +514,7 @@ async function makePPTX() {
   const prevZip = window.JSZip;
   await loadScript("lib/pptxgen.bundle.js");
   if (prevZip) window.JSZip = prevZip;
-  const t = S.ter, T = byN(t), im = reportImages(), who = (S.who || "").trim();
+  const t = S.ter, im = reportImages(), who = (S.who || "").trim(), D = sumData(), MP = mapPicks(im);
   // RTU prezentāciju veidnes krāsas
   const COLR = { tl: "005551", tl2: "27C4A6", lime: "BDCF3C", mag: "B72E91", yel: "FFC832", ink: "1F2A2A", mut: "5F6B6B", gray: "A6A6A6", light: "EEF4F3", white: "FFFFFF" };
   const bg = async f => { const r = await fetch("img/" + f); if (!r.ok) throw new Error("Neizdevās ielādēt " + f); const bl = await r.blob(); return await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).replace(/^data:/, "")); fr.readAsDataURL(bl); }); };
@@ -452,23 +529,24 @@ async function makePPTX() {
   const T0 = (s, tx) => s.addText(tx, { x: 0.67, y: 0.35, w: 12, h: 0.85, fontSize: 30, bold: true, color: COLR.tl, fontFace: "Arial", margin: 0, valign: "middle", isTextBox: true });
   const TX = (s, tx, o) => s.addText(tx, Object.assign({ fontSize: 16, color: COLR.ink, fontFace: "Arial", margin: 0, valign: "top", isTextBox: true }, o));
   const CARD = (s, x, y, w, h, c) => s.addShape(pres.ShapeType.rect, { x, y, w, h, fill: { color: c || COLR.light }, line: { color: c || COLR.light } });
+  const BAR = (s, x, y, h, c) => s.addShape(pres.ShapeType.rect, { x, y, w: 0.08, h, fill: { color: c || COLR.tl }, line: { color: c || COLR.tl } });
+  const DOT = (s, n, x, y) => { s.addShape(pres.ShapeType.ellipse, { x, y, w: 0.6, h: 0.6, fill: { color: COLR.tl }, line: { color: COLR.tl } }); TX(s, String(n), { x, y, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: COLR.white, align: "center", valign: "middle" }); };
+  const BUL = (xs, last) => xs.map((x, j) => (typeof x === "string" ? { text: x, options: { bullet: true, breakLine: j < xs.length - 1 } } : Object.assign({}, x, { options: Object.assign({ bullet: true, breakLine: j < xs.length - 1 }, x.options) })));
   const IMGD = c => c.toDataURL("image/png").replace(/^data:/, "");
   const IMGFIT = (s, c, x, y, w, h) => { const r = Math.min(w / c._w, h / c._h), iw = c._w * r, ih = c._h * r; s.addImage({ data: IMGD(c), x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih }); };
-  const med = f => median(NAMES.map(f)), slide = () => pres.addSlide({ masterName: "SATURS" });
-  const dataOk = DSK.every(dsOk);
-  // komentārs zem kartes: vērtība, mediāna, vieta
-  const mapNote = (vals, dec) => { const f = n => vals[n], v = f(t); return num(v) ? `${t}: ${fx(v, dec)} · Latvijas mediāna: ${fx(med(f), dec)} · ${indRank(f, t, 1)}. vieta no 42 (1 – augstākā vērtība)` : ""; };
+  const slide = () => pres.addSlide({ masterName: "SATURS" });
+  const SRC = (s, tx) => TX(s, tx, { x: 0.67, y: 6.35, w: 10.5, h: 0.35, fontSize: 11, italic: true, color: COLR.mut });
   const MAPS = (title, items, src) => {
     items = items.filter(x => x && x.c); if (!items.length) return;
     const s = slide(); T0(s, title);
-    if (items.length === 1) { const it = items[0]; IMGFIT(s, it.c, 1.9, 1.35, 9.5, 4.4); TX(s, it.note, { x: 0.67, y: 5.85, w: 12, h: 0.4, fontSize: 14, align: "center", color: COLR.ink }); }
+    if (items.length === 1) { const it = items[0]; IMGFIT(s, it.c, 1.9, 1.35, 9.5, 4.4); TX(s, it.note, { x: 0.67, y: 5.85, w: 12, h: 0.4, fontSize: 14, align: "center" }); }
     else items.slice(0, 2).forEach((it, i) => {
       const x = 0.67 + i * 6.1;
       IMGFIT(s, it.c, x, 1.35, 5.9, 3.5);
       TX(s, it.head, { x, y: 4.95, w: 5.9, h: 0.4, fontSize: 17, bold: true, color: COLR.tl, align: "center" });
       TX(s, it.note, { x: x + 0.2, y: 5.38, w: 5.5, h: 0.6, fontSize: 12, color: COLR.mut, align: "center" });
     });
-    TX(s, `Teritorija kartē ir apvilkta. ${src}`, { x: 0.67, y: 6.35, w: 10.5, h: 0.35, fontSize: 11, italic: true, color: COLR.mut });
+    SRC(s, `Teritorija kartē ir apvilkta. ${src}`);
   };
 
   // 1. Titullapa (RTU veidne)
@@ -480,95 +558,134 @@ async function makePPTX() {
 
   // 2. Ko es darīju
   s = slide(); T0(s, "Ko es darīju praktiskajā darbā");
-  const nHm = HM.filter(h => (S.hm[h.k] || {}).drawn).length, nDm = DM.filter(d => { const st = S.dm[d.k] || {}; return st.o === d.o && st.u === d.u; }).length;
-  const nInd = dataOk ? inds().filter(i => S.w[i.k] > 0).length : 0, nCol = COL.filter(c => colOk(c.k)).length;
-  [
-    ["Datu vākšana", `Lejupielādēju un pārbaudīju 3 tabulas no CSP datubāzes un ielādēju ${nCol} ekonomiskos rādītājus`],
-    ["Telpiskie dati", "Izpētīju pakalpojumu pieejamību pēc OpenStreetMap datiem un izvērtēju datu kvalitāti"],
-    ["Kartes", `Ielādēju teritoriju robežas un uzzīmēju ${nHm} karstuma kartes (ekonomiskie rādītāji) un ${nDm} blīvuma kartes (telpiskie dati)`],
-    ["Novērtējums", "Noteicu teritorijas stiprās un vājās puses pēc 12 rādītājiem"],
-    ["Indekss", `Izveidoju saliktu attīstības potenciāla indeksu no ${nInd} rādītājiem ar saviem svariem`],
-    ["Scenāriji", "Izstrādāju 4 scenārijus līdz 2035. gadam, pārbaudīju metodi un aprēķināju rīcībpolitikas mērķi"],
-  ].forEach(([h, d], i) => {
-    const y = 1.45 + i * 0.85;
-    s.addShape(pres.ShapeType.ellipse, { x: 0.67, y, w: 0.6, h: 0.6, fill: { color: COLR.tl }, line: { color: COLR.tl } });
-    TX(s, String(i + 1), { x: 0.67, y, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: COLR.white, align: "center", valign: "middle" });
+  D.did.forEach(([h, d], i) => {
+    const y = 1.45 + i * 0.85; DOT(s, i + 1, 0.67, y);
     TX(s, h, { x: 1.5, y, w: 2.5, h: 0.6, fontSize: 18, bold: true, color: COLR.tl, valign: "middle" });
     TX(s, d, { x: 4.0, y, w: 8.6, h: 0.6, fontSize: 15, valign: "middle" });
   });
 
   // 3. Skaitļos
   s = slide(); T0(s, `${t} skaitļos`);
-  const tiles = [[f0(T.p[10]), "iedzīvotāji 2026. gada sākumā", `${sg((T.p[10] / T.p[0] - 1) * 100)} % kopš 2016`]];
-  tiles.push([f0(T.s[4]) + " €", "neto darba samaksas mediāna, 2025", `Latvijā (mediāna): ${f0(med(n => byN(n).s[4]))} €`]);
-  [["bezd", "bezdarba līmenis, 2025", " %"], ["vec", "iedzīvotāju vidējais vecums, 2026", " gadi"], ["ikp", "IKP uz vienu iedzīvotāju, 2023", " €"], ["dz", "jaunie dzīvokļi 2021–2025 uz 1000 iedz.", ""]].forEach(([k, l, u]) => { if (colOk(k)) { const c = COLK[k]; tiles.push([fx(c.f(t), c.d) + u, l, `Latvijā (mediāna): ${fx(med(c.f), c.d)}${u}`]); } });
-  tiles.slice(0, 6).forEach(([v, l, cmp], i) => {
-    const x = 0.67 + (i % 3) * 4.05, y = 1.45 + Math.floor(i / 3) * 2.45;
-    CARD(s, x, y, 3.85, 2.2);
-    s.addShape(pres.ShapeType.rect, { x, y, w: 0.08, h: 2.2, fill: { color: [COLR.tl, COLR.tl2, COLR.lime][i % 3] }, line: { color: [COLR.tl, COLR.tl2, COLR.lime][i % 3] } });
+  D.tiles.forEach(([v, l, cmp], i) => {
+    const x = 0.67 + (i % 3) * 4.05, y = 1.45 + Math.floor(i / 3) * 2.45, c = [COLR.tl, COLR.tl2, COLR.lime][i % 3];
+    CARD(s, x, y, 3.85, 2.2); BAR(s, x, y, 2.2, c);
     TX(s, v, { x: x + 0.3, y: y + 0.2, w: 3.4, h: 0.8, fontSize: 34, bold: true, color: COLR.tl });
-    TX(s, l, { x: x + 0.3, y: y + 1.05, w: 3.4, h: 0.6, fontSize: 14, bold: true, color: COLR.ink });
+    TX(s, l, { x: x + 0.3, y: y + 1.05, w: 3.4, h: 0.6, fontSize: 14, bold: true });
     TX(s, cmp, { x: x + 0.3, y: y + 1.65, w: 3.4, h: 0.4, fontSize: 12, color: COLR.mut });
   });
 
-  // 4. Karstuma kartes – ekonomiskie un demogrāfiskie rādītāji
-  const hmItem = k => { const h = HM.find(x => x.k === k), st = S.hm[k] || {}; if (!h || !st.drawn || !im.hm[k] || !st.m) return null; return { c: im.hm[k], head: h.head, note: mapNote(measVals(st.m, st.y), measDec(st.m)) }; };
-  const pick = (keys, n) => keys.map(hmItem).filter(Boolean).slice(0, n);
-  const eco = pick(["h3", "h7", "h5", "h6", "h8", "h4", "h9"], 4), dem = pick(["h10", "h1", "h2", "h11", "h12"], 2);
+  // 4. Karstuma kartes
+  const { eco, dem, dms } = MP;
   if (!eco.length && !dem.length && im.outline) { s = slide(); T0(s, "Mana teritorija kartē"); IMGFIT(s, im.outline, 0.67, 1.35, 12, 4.9); }
   MAPS(eco.length > 2 ? "Karstuma kartes: ekonomiskie rādītāji (1/2)" : "Karstuma kartes: ekonomiskie rādītāji", eco.slice(0, 2), "Avoti: CSP, data.gov.lv");
   MAPS("Karstuma kartes: ekonomiskie rādītāji (2/2)", eco.slice(2, 4), "Avoti: CSP, data.gov.lv");
   MAPS("Karstuma kartes: demogrāfiskie rādītāji", dem, "Avoti: CSP, data.gov.lv");
-
-  // 5. Blīvuma kartes – telpiskie dati (OSM)
-  const dmItem = k => { const d = DM.find(x => x.k === k), st = S.dm[k] || {}; if (!d || !im.dm[k] || !st.o || !st.u) return null; return { c: im.dm[k], head: `${OBJ[st.o].l.replace(/ \(.*\)$/, "")} ${UNITS[st.u]}`, note: mapNote(Object.fromEntries(NAMES.map(n => [n, objVal(st.o, st.u, n)])), st.u === "sk" ? 0 : 2) }; };
-  const dms = ["d1", "d2", "d3", "d5", "d7", "d4", "d6", "d8"].map(dmItem).filter(Boolean).slice(0, 4);
+  // 5. Blīvuma kartes
   MAPS(dms.length > 2 ? "Blīvuma kartes: telpiskie dati (1/2)" : "Blīvuma kartes: telpiskie dati", dms.slice(0, 2), "Avoti: OpenStreetMap (2024), CSP, data.gov.lv");
   MAPS("Blīvuma kartes: telpiskie dati (2/2)", dms.slice(2, 4), "Avoti: OpenStreetMap (2024), CSP, data.gov.lv");
 
-  // 6. Pakalpojumu pieejamība (attālumi)
+  // 6. Pakalpojumu pieejamība
   if (im.gd) {
     s = slide(); T0(s, "Telpiskie dati: pakalpojumu pieejamība");
     IMGFIT(s, im.gd, 0.67, 1.35, 6.9, 4.4);
-    const rows = DIST.filter(x => !x.warn).map(x => { const f = n => GD[n][x.k]; return [x.l.replace(/^Vidējais attālums līdz /, "").replace(/, m$/, ""), f0(f(t)), f0(med(f)), indRank(f, t, -1) + "."]; });
+    const rows = DIST.filter(x => !x.warn).map(x => { const f = n => GD[n][x.k]; return [x.l.replace(/^Vidējais attālums līdz /, "").replace(/, m$/, ""), f0(f(t)), f0(median(NAMES.map(f))), indRank(f, t, -1) + "."]; });
     const hd = o => Object.assign({ bold: true, color: COLR.white, fill: { color: COLR.tl }, fontSize: 12 }, o || {});
     s.addTable([[{ text: "Vidējais attālums līdz…, m", options: hd() }, { text: "Teritorija", options: hd({ align: "right" }) }, { text: "Mediāna", options: hd({ align: "right" }) }, { text: "Vieta", options: hd({ align: "right" }) }]].concat(rows.map((r, i) => r.map((v, j) => ({ text: v, options: { fontSize: 12, color: COLR.ink, align: j ? "right" : "left", fill: { color: i % 2 ? COLR.white : COLR.light } } })))), { x: 7.85, y: 1.5, w: 4.8, colW: [2.15, 1.05, 0.95, 0.65], fontFace: "Arial", border: { type: "solid", pt: 0.5, color: "D5DEDD" }, rowH: 0.42 });
     TX(s, "Vieta: 1 – vistuvāk (labākā pieejamība). Vidējais attālums no dzīvojamām ēkām līdz tuvākajam objektam.", { x: 7.85, y: 4.75, w: 4.8, h: 0.8, fontSize: 12, italic: true, color: COLR.mut });
-    TX(s, "Avoti: OpenStreetMap (2024), data.gov.lv", { x: 0.67, y: 6.35, w: 10.5, h: 0.35, fontSize: 11, italic: true, color: COLR.mut });
+    SRC(s, "Avoti: OpenStreetMap (2024), data.gov.lv");
   }
 
-  // 7. Stiprās un vājās puses
-  if (dataOk) {
+  if (D.dataOk) {
+    const { grp, me, mz, sens, top, X, fa, fb, rs, axes, best, worst, lk, need, pastMig } = D;
+    // 7. Stiprās un vājās puses
     s = slide(); T0(s, "Stiprās un vājās puses");
-    const grp = { s: [], m: [], v: [] };
-    SWK.forEach(k => { if (INDK[k].g === "ex" && !colOk(k)) return; const r = swRight(k, t); grp[r.c].push(INDK[k].l.replace(/, .*$/, "")); });
     [["s", "Stiprās puses", COLR.tl], ["v", "Vājās puses", COLR.mag]].forEach(([k, h, c], i) => {
       const x = 0.67 + i * 6.1;
       CARD(s, x, 1.45, 5.9, 4.5, c);
       TX(s, h, { x: x + 0.35, y: 1.65, w: 5.2, h: 0.6, fontSize: 22, bold: true, color: COLR.white });
-      TX(s, grp[k].length ? grp[k].map((n, j) => ({ text: n, options: { bullet: true, breakLine: j < grp[k].length - 1 } })) : "Nav izteiktu", { x: x + 0.35, y: 2.4, w: 5.2, h: 3.4, fontSize: 16, color: COLR.white, paraSpaceAfter: 8 });
+      TX(s, grp[k].length ? BUL(grp[k]) : "Nav izteiktu", { x: x + 0.35, y: 2.4, w: 5.2, h: 3.4, fontSize: 16, color: COLR.white, paraSpaceAfter: 8 });
     });
     TX(s, `Tuvu Latvijas vidējam: ${grp.m.length} rādītāji. Vērtējums pēc vietas starp 42 teritorijām (trešdaļas).`, { x: 0.67, y: 6.15, w: 12, h: 0.4, fontSize: 13, italic: true, color: COLR.mut });
 
     // 8. Potenciāls
     s = slide(); T0(s, "Attīstības potenciāls");
-    const L = inds(), R = compute(L, null, "mm"), me = R.ok.find(r => r.n === t), Rz = compute(L, null, "z"), mz = rankOf(Rz, t);
     TX(s, `${me.rk}.`, { x: 0.67, y: 1.4, w: 5.5, h: 1.5, fontSize: 88, bold: true, color: COLR.tl });
-    TX(s, "vieta no 42 manā saliktajā attīstības potenciāla indeksā", { x: 0.67, y: 2.95, w: 5.8, h: 0.8, fontSize: 18, bold: true, color: COLR.ink });
-    const used = L.filter(i => S.w[i.k] > 0), sens = used.map(i => ({ i, d: Math.abs(me.rk - rankOf(compute(L, { [i.k]: 0 }, "mm"), t)) })).sort((a, b) => b.d - a.d);
-    const top = L.filter(i => S.w[i.k] === Math.max(...L.map(x => S.w[x.k])) && S.w[i.k] > 0).map(i => i.l.replace(/, .*$/, ""));
-    TX(s, [
-      { text: `Indekss: ${fx(me.ix)} no 100 (${THIRDS[third(me.rk)]})`, options: { bullet: true, breakLine: true } },
-      { text: `Ar standartizāciju: ${mz}. vieta`, options: { bullet: true, breakLine: true } },
-      { text: `Svarīgākie rādītāji manā vērtējumā: ${top.slice(0, 3).join(", ") || "–"}`, options: { bullet: true, breakLine: !!(sens[0] && sens[0].d) } },
-    ].concat(sens[0] && sens[0].d ? [{ text: `Vērtējums visvairāk balstās uz: ${sens[0].i.l.replace(/, .*$/, "")}`, options: { bullet: true } }] : []), { x: 0.67, y: 3.9, w: 6.0, h: 2.3, fontSize: 15, paraSpaceAfter: 8 });
+    TX(s, "vieta no 42 manā saliktajā attīstības potenciāla indeksā", { x: 0.67, y: 2.95, w: 5.8, h: 0.8, fontSize: 18, bold: true });
+    TX(s, BUL([`Indekss: ${fx(me.ix)} no 100 (${THIRDS[third(me.rk)]})`, `Ar standartizāciju: ${mz}. vieta`, `Svarīgākie rādītāji manā vērtējumā: ${top.slice(0, 3).join(", ") || "–"}`].concat(sens[0] && sens[0].d ? [`Vērtējums visvairāk balstās uz: ${strip(sens[0].i.l)}`] : [])), { x: 0.67, y: 3.9, w: 6.0, h: 2.3, fontSize: 15, paraSpaceAfter: 8 });
     if (im.rank) IMGFIT(s, im.rank, 7.0, 1.3, 5.7, 5.3);
 
-    // 9. Scenāriji
-    s = slide(); T0(s, "Attīstības scenāriji līdz 2035. gadam");
-    const X = scen(), fa = fLab(0), fb = fLab(1);
+    // 9. Scenāriji: ko prognozējam
+    s = slide(); T0(s, "Scenāriji: ko mēs prognozējam");
+    TX(s, `Cik iedzīvotāju ${t} būs 2035. gadā?`, { x: 0.67, y: 1.4, w: 6.3, h: 0.9, fontSize: 24, bold: true, color: COLR.tl });
+    TX(s, [
+      { text: "Ko prognozējam. ", options: { bold: true, color: COLR.tl } }, { text: SC_WHAT, options: { breakLine: true } }, { text: " ", options: { fontSize: 8, breakLine: true } },
+      { text: "Kā. ", options: { bold: true, color: COLR.tl } }, { text: SC_HOW, options: { breakLine: true } }, { text: " ", options: { fontSize: 8, breakLine: true } },
+      { text: "No kā sākam. ", options: { bold: true, color: COLR.tl } }, { text: `2016–2026 iedzīvotāju skaits mainījās no ${f0(X.t.p[0])} līdz ${f0(X.P0)} (${sg((X.P0 / X.t.p[0] - 1) * 100)} %). 2021–2025 vidēji gadā: dabiskais pieaugums ${sg(rs.nm)} ‰, migrācijas saldo ${sg(rs.mm)} ‰.` },
+    ], { x: 0.67, y: 2.35, w: 6.3, h: 3.9, fontSize: 15 });
+    if (im.hist) IMGFIT(s, im.hist, 7.3, 1.5, 5.4, 2.6);
+    CARD(s, 7.3, 4.35, 5.4, 1.75); BAR(s, 7.3, 4.35, 1.75);
+    TX(s, [{ text: "Iedzīvotāju skaits mainās divu iemeslu dēļ:", options: { bold: true, breakLine: true } }, { text: "dabiskā kustība (dzimušie − mirušie) un migrācija (iebraukušie − izbraukušie). Abas mēra uz 1000 iedzīvotājiem (‰)." }], { x: 7.6, y: 4.5, w: 4.95, h: 1.5, fontSize: 13 });
+    SRC(s, "Avots: CSP IRS031");
+
+    // 10. Scenāriju matrica
+    s = slide(); T0(s, "Scenāriju matrica 2×2: divi nenoteiktības faktori");
+    const qPos = { AA: [1, 0], BA: [0, 0], AB: [1, 1], BB: [0, 1] }, qCol = { AA: COLR.tl, AB: COLR.tl2, BA: COLR.tl2, BB: COLR.mag };
+    const gx = 2.55, gy = 1.45, cw = 2.5, ch = 2.05, gap = 0.12;
+    X.sc.forEach((sc, i) => {
+      const [cx, cy] = qPos[sc.q], x = gx + cx * (cw + gap), y = gy + cy * (ch + gap);
+      CARD(s, x, y, cw, ch, qCol[sc.q]);
+      TX(s, sc.q, { x: x + 0.2, y: y + 0.12, w: cw - 0.4, h: 0.55, fontSize: 26, bold: true, color: COLR.white });
+      TX(s, (axes ? qLabel(sc.q) : "") + (scName(i) !== sc.q ? `\n„${scName(i)}”` : ""), { x: x + 0.2, y: y + 0.7, w: cw - 0.4, h: ch - 0.8, fontSize: 12, color: COLR.white });
+    });
+    const yl = (txt, y) => TX(s, txt, { x: 0.67, y, w: 1.75, h: ch, fontSize: 12, color: COLR.ink, valign: "middle", align: "right" });
+    yl([{ text: (axes ? fb.n : "2. faktors"), options: { bold: true, color: COLR.tl, breakLine: true } }, { text: "A: " + (axes ? fb.a : "labvēlīgi") }], gy);
+    yl([{ text: (axes ? fb.n : "2. faktors"), options: { bold: true, color: COLR.tl, breakLine: true } }, { text: "B: " + (axes ? fb.b : "nelabvēlīgi") }], gy + ch + gap);
+    const xl = (txt, x) => TX(s, txt, { x, y: gy + 2 * ch + gap + 0.12, w: cw, h: 0.7, fontSize: 12, align: "center" });
+    xl([{ text: (axes ? fa.n : "1. faktors"), options: { bold: true, color: COLR.tl, breakLine: true } }, { text: "B: " + (axes ? fa.b : "nelabvēlīgi") }], gx);
+    xl([{ text: (axes ? fa.n : "1. faktors"), options: { bold: true, color: COLR.tl, breakLine: true } }, { text: "A: " + (axes ? fa.a : "labvēlīgi") }], gx + cw + gap);
+    CARD(s, 8.0, 1.45, 4.65, 4.95); BAR(s, 8.0, 1.45, 4.95);
+    TX(s, [
+      { text: "Kā lasīt matricu", options: { bold: true, color: COLR.tl, fontSize: 16, breakLine: true } },
+      { text: "Asis ir divi faktori, kas stipri ietekmē iedzīvotāju skaitu, bet kuru attīstība nav zināma. Katram ir labvēlīgais (A) un nelabvēlīgais (B) pols.", options: { breakLine: true } },
+      { text: " ", options: { fontSize: 6, breakLine: true } },
+      { text: "Pirmais burts – 1. faktors, otrais – 2. faktors. ", options: { bold: true } }, { text: "AA – abi labvēlīgi, BB – abi nelabvēlīgi, AB un BA – jaukti.", options: { breakLine: true } },
+      { text: " ", options: { fontSize: 6, breakLine: true } },
+      { text: "Kāpēc šie faktori – mani dati:", options: { bold: true, color: COLR.tl, breakLine: true } },
+      { text: axes ? `${fa.n}: ${fa.hint(t)} (${fa.src}).` : "Faktori nav izvēlēti.", options: { breakLine: axes } },
+    ].concat(axes ? [{ text: `${fb.n}: ${fb.hint(t)} (${fb.src}).` }] : []), { x: 8.3, y: 1.6, w: 4.2, h: 4.7, fontSize: 12 });
+
+    // 11. Kā noteicu likmes
+    s = slide(); T0(s, "Kā es noteicu scenāriju likmes");
+    const hd = o => Object.assign({ bold: true, color: COLR.white, fill: { color: COLR.tl }, fontSize: 12, valign: "middle" }, o || {});
+    const cell = (v, o) => ({ text: v, options: Object.assign({ fontSize: 12, color: COLR.ink, valign: "middle" }, o || {}) });
+    const rows = [[cell("Scenārijs", hd()), cell("Pieņēmumi", hd()), cell("Dabiskais pieaugums, ‰", hd({ align: "right" })), cell("Migrācijas saldo, ‰", hd({ align: "right" })), cell("Kopā, ‰ gadā", hd({ align: "right" }))]];
+    X.sc.forEach((sc, i) => { const f = { fill: { color: i % 2 ? COLR.white : COLR.light } }; rows.push([cell(sc.q + (scName(i) !== sc.q ? ` „${scName(i)}”` : ""), Object.assign({ bold: true }, f)), cell(axes ? qLabel(sc.q) : "–", f), cell(sg(S.sc[i].nat), Object.assign({ align: "right" }, f)), cell(sg(S.sc[i].mig), Object.assign({ align: "right" }, f)), cell(sg(sc.r * 1000), Object.assign({ align: "right", bold: true }, f))]); });
+    const pf = { fill: { color: "FFF4D6" }, italic: true };
+    rows.push([cell("Pagātne 2021–2025", Object.assign({ bold: true }, pf)), cell("vidēji (mazākā … lielākā vērtība)", pf), cell(`${sg(rs.nm)} (${sg(rs.nmin)} … ${sg(rs.nmax)})`, Object.assign({ align: "right" }, pf)), cell(`${sg(rs.mm)} (${sg(rs.mmin)} … ${sg(rs.mmax)})`, Object.assign({ align: "right" }, pf)), cell(sg(rs.nm + rs.mm), Object.assign({ align: "right" }, pf))]);
+    s.addTable(rows, { x: 0.67, y: 1.4, w: 12, colW: [2.2, 4.4, 1.9, 1.9, 1.6], fontFace: "Arial", border: { type: "solid", pt: 0.5, color: "D5DEDD" }, rowH: 0.42 });
+    TX(s, [
+      { text: "Likmes iestatīju pats ar slīdņiem lietotnē. ", options: { bold: true } },
+      { text: `Slīdņi pieļauj vērtības tikai noteiktās robežās (${scBoundsTxt(D)}). Orientieris – pagātnes dati: labvēlīgajā scenārijā tuvu labākajiem pēdējo gadu rādītājiem, nelabvēlīgajā – tuvu sliktākajiem.`, options: { breakLine: true } },
+      { text: " ", options: { fontSize: 6, breakLine: true } },
+      { text: "Tas ir eksperiments „kas būtu, ja …”: ", options: { bold: true } },
+      { text: "pārbaudām, kā mainītos iedzīvotāju skaits, ja izvēlētās likmes saglabātos visus 10 gadus. Tā nav oficiāla prognoze." },
+    ], { x: 0.67, y: 4.55, w: 7.4, h: 1.75, fontSize: 13 });
+    CARD(s, 8.4, 4.55, 4.27, 1.7); BAR(s, 8.4, 4.55, 1.7);
+    TX(s, [
+      { text: "Aprēķina formula", options: { bold: true, color: COLR.tl, breakLine: true } },
+      { text: "P", options: { bold: true } }, { text: "t", options: { subscript: true } }, { text: " = P" }, { text: "2026", options: { subscript: true } }, { text: " · (1 + r)" }, { text: "t − 2026", options: { superscript: true, breakLine: true } },
+      { text: "r = (dabiskais pieaugums + migrācija) / 1000", options: { fontSize: 12, breakLine: true } },
+      { text: "P – iedzīvotāju skaits, t – gads, r – gada likme", options: { fontSize: 11, color: COLR.mut } },
+    ], { x: 8.65, y: 4.65, w: 3.9, h: 1.5, fontSize: 16 });
+
+    // 12. Rezultāts
+    s = slide(); T0(s, "Rezultāts: iedzīvotāju skaits līdz 2035. gadam");
     if (im.scen) IMGFIT(s, im.scen, 0.67, 1.35, 7.6, 3.6);
-    TX(s, S.f1 && S.f2 ? `Scenāriju matricas asis: „${fa.n}” un „${fb.n}”` : "Asis nav izvēlētas", { x: 0.67, y: 5.1, w: 7.6, h: 0.5, fontSize: 14, italic: true, color: COLR.mut });
+    TX(s, [
+      { text: "Melnā līnija – faktiskie dati 2016–2026, krāsainās – četri scenāriji 2026–2035.", options: { breakLine: true } },
+      { text: `Diapazons 2035. gadā: no ${f0(worst.p35)} (${worst.q}) līdz ${f0(best.p35)} (${best.q}) – starpība ${f0(best.p35 - worst.p35)} iedzīvotāju.`, options: { bold: true, breakLine: true } },
+      { text: b3Status().logic ? "Scenāriju loģika ievērota: AA dod lielāko, BB – mazāko iedzīvotāju skaitu." : "Scenāriju loģika nav pilnībā ievērota: AA nedod lielāko vai BB nedod mazāko skaitu." },
+    ], { x: 0.67, y: 5.05, w: 7.6, h: 1.2, fontSize: 13 });
     const qc = [COLR.tl, COLR.tl2, COLR.tl2, COLR.mag];
     X.sc.forEach((sc, i) => {
       const x = 8.6 + (i % 2) * 2.1, y = 1.4 + Math.floor(i / 2) * 2.1;
@@ -579,16 +696,32 @@ async function makePPTX() {
     });
     TX(s, `Iedzīvotāji 2035. gadā (2026: ${f0(X.P0)})`, { x: 8.6, y: 5.6, w: 4.05, h: 0.4, fontSize: 12, italic: true, color: COLR.mut, align: "center" });
 
-    // 10. Rīcībpolitikas mērķis
-    const lk = S.likely === "" || S.likely == null ? null : +S.likely;
+    // 13. Metodes pārbaude
+    if (im.bt) {
+      s = slide(); T0(s, "Cik precīza ir metode? Pārbaude uz pagātnes datiem");
+      IMGFIT(s, im.bt, 0.67, 1.35, 7.2, 3.9);
+      CARD(s, 8.2, 1.45, 4.45, 4.6); BAR(s, 8.2, 1.45, 4.6);
+      TX(s, [
+        { text: "Ideja", options: { bold: true, color: COLR.tl, breakLine: true } },
+        { text: "Iedomājamies, ka esam 2021. gada sākumā, aprēķinām 2026. gada iedzīvotāju skaitu ar tā laika likmi un salīdzinām ar faktisko.", options: { breakLine: true } },
+        { text: " ", options: { fontSize: 6, breakLine: true } },
+        { text: "Rezultāts", options: { bold: true, color: COLR.tl, breakLine: true } },
+        { text: `Faktiski 2026: ${f0(X.act)}`, options: { breakLine: true } },
+        { text: `Ar vidējo 2016–2020 likmi: ${f0(X.btm[5][1])} (kļūda ${sg(X.errM)} %)`, options: { breakLine: true } },
+        { text: `Ar 2020. gada likmi: ${f0(X.bt20[5][1])} (kļūda ${sg(X.err20)} %)`, options: { breakLine: true } },
+        { text: " ", options: { fontSize: 6, breakLine: true } },
+        { text: "Secinājums: ", options: { bold: true } }, { text: "metode dod aptuvenu rezultātu un neparedz pēkšņus notikumus, tāpēc scenāriji rāda diapazonu, nevis precīzu skaitli." },
+      ], { x: 8.5, y: 1.6, w: 4.0, h: 4.35, fontSize: 13 });
+    }
+
+    // 14. Rīcībpolitikas mērķis
     if (lk != null) {
       s = slide(); T0(s, "Rīcībpolitikas mērķis");
-      const sc = X.sc[lk], need = -sc.r * X.P0, pastMig = mean(hist(T).filter(r => r.y >= 2021).map(r => r.mi));
+      const sc = X.sc[lk];
       TX(s, (need >= 0 ? "+" : "−") + f0(Math.abs(need)), { x: 0.67, y: 1.4, w: 5.8, h: 1.5, fontSize: 80, bold: true, color: COLR.tl });
-      TX(s, "iedzīvotāju gadā papildus, lai 2035. gadā saglabātu 2026. gada līmeni", { x: 0.67, y: 2.95, w: 5.8, h: 0.9, fontSize: 18, bold: true, color: COLR.ink });
+      TX(s, "iedzīvotāju gadā papildus, lai 2035. gadā saglabātu 2026. gada līmeni", { x: 0.67, y: 2.95, w: 5.8, h: 0.9, fontSize: 18, bold: true });
       TX(s, Math.abs(need) <= Math.max(Math.abs(pastMig), 1) * 1.5 ? "Mērķis ir pagātnes migrācijas mērogā – sasniedzams ar aktīvu rīcību" : "Mērķis daudzkārt pārsniedz pagātnes migrāciju – grūti sasniedzams", { x: 0.67, y: 4.1, w: 5.8, h: 0.9, fontSize: 15, italic: true, color: COLR.mut });
-      CARD(s, 7.0, 1.45, 5.65, 3.3);
-      s.addShape(pres.ShapeType.rect, { x: 7.0, y: 1.45, w: 0.08, h: 3.3, fill: { color: COLR.tl }, line: { color: COLR.tl } });
+      CARD(s, 7.0, 1.45, 5.65, 3.3); BAR(s, 7.0, 1.45, 3.3);
       TX(s, [
         { text: "Visticamākais scenārijs", options: { bold: true, color: COLR.tl, breakLine: true } }, { text: `${sc.q}${scName(lk) !== sc.q ? " „" + scName(lk) + "”" : ""} (${sg(sc.pct)} % līdz 2035.)`, options: { breakLine: true } },
         { text: " ", options: { breakLine: true } },
@@ -598,33 +731,21 @@ async function makePPTX() {
       ], { x: 7.4, y: 1.7, w: 5.0, h: 2.9, fontSize: 15 });
     }
 
-    // 11. Secinājumi
+    // 15. Secinājumi
     s = slide(); T0(s, "Secinājumi");
-    const p35 = X.sc.map(x => x.p35), best = X.sc[p35.indexOf(Math.max(...p35))], worst = X.sc[p35.indexOf(Math.min(...p35))];
-    [
-      `${t} manā attīstības potenciāla indeksā ir ${me.rk}. vietā no 42 – ${THIRDS[third(me.rk)]}.`,
-      grp.s.length ? `Stiprās puses: ${grp.s.slice(0, 4).map(lc1).join(", ").replace(/\.$/, "")}.` : "Izteiktu stipro pušu nav – teritorija ir tuvu vidējam.",
-      grp.v.length ? `Vājās puses: ${grp.v.slice(0, 4).map(lc1).join(", ").replace(/\.$/, "")}.` : "Izteiktu vājo pušu nav.",
-      `Līdz 2035. gadam iedzīvotāju skaits var mainīties no ${sg(worst.pct)} % (${worst.q}) līdz ${sg(best.pct)} % (${best.q}).`,
-    ].forEach((c, i) => {
-      const y = 1.45 + i * 1.1;
-      s.addShape(pres.ShapeType.ellipse, { x: 0.67, y: y + 0.18, w: 0.6, h: 0.6, fill: { color: COLR.tl }, line: { color: COLR.tl } });
-      TX(s, String(i + 1), { x: 0.67, y: y + 0.18, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: COLR.white, align: "center", valign: "middle" });
-      TX(s, c, { x: 1.55, y, w: 11.1, h: 0.95, fontSize: 17, valign: "middle" });
-    });
+    D.concl.forEach((c, i) => { const y = 1.45 + i * 1.1; DOT(s, i + 1, 0.67, y + 0.18); TX(s, c, { x: 1.55, y, w: 11.1, h: 0.95, fontSize: 17, valign: "middle" }); });
     TX(s, "Šis ir mācību darbs – simulācija, nevis oficiāla prognoze.", { x: 0.67, y: 6.15, w: 12, h: 0.4, fontSize: 13, italic: true, color: COLR.mut });
   }
 
-  // 12. Dati un metodes
+  // 16. Dati un metodes
   s = slide(); T0(s, "Dati un metodes");
   [["Dati", "CSP datubāze (IRS031, DVA021, RIG110, EKA140, IKR060, UZS041, BUE021, IRD031, IRD021, IRD062); robežas – data.gov.lv; pakalpojumi – OpenStreetMap (2024)"], ["Metodes", "Karstuma kartes (ekonomiskie un demogrāfiskie rādītāji); blīvuma kartes (telpiskie dati); min–max un standartizācija; salikts indekss ar svariem; jutīguma pārbaude; scenāriju matrica 2×2; projekcija ar nemainīgu likmi; pārbaude uz pagātnes datiem"], ["Pielietojums", "Teritorijas salīdzināšana ar citām, prioritāšu izvēle, iedzīvotāju skaita diapazona novērtēšana un pakalpojumu plānošana"]].forEach(([h, d], i) => {
-    const y = 1.45 + i * 1.6; CARD(s, 0.67, y, 12, 1.4);
-    s.addShape(pres.ShapeType.rect, { x: 0.67, y, w: 0.08, h: 1.4, fill: { color: COLR.tl }, line: { color: COLR.tl } });
+    const y = 1.45 + i * 1.6; CARD(s, 0.67, y, 12, 1.4); BAR(s, 0.67, y, 1.4);
     TX(s, h, { x: 1.0, y, w: 2.4, h: 1.4, fontSize: 19, bold: true, color: COLR.tl, valign: "middle" });
     TX(s, d, { x: 3.4, y, w: 9.0, h: 1.4, fontSize: 14, valign: "middle" });
   });
 
-  // 13. Paldies (RTU veidne)
+  // 17. Paldies (RTU veidne)
   s = pres.addSlide(); s.background = { data: BG4 };
   TX(s, "Paldies par uzmanību!", { x: 1.0, y: 2.6, w: 11.33, h: 1.6, fontSize: 48, bold: true, color: COLR.white, align: "center", valign: "middle" });
   TX(s, who, { x: 1.0, y: 4.2, w: 11.33, h: 0.6, fontSize: 18, color: COLR.white, align: "center" });

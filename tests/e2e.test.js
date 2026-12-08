@@ -33,7 +33,8 @@ for (const ter of TERR) {
     await p.click("[data-v=r]"); await p.click("#dl-pdf");
     assert.match(await p.locator("#dl-msg").innerText(), /vārdu un uzvārdu/);
 
-    await p.selectOption("#ter", ter); await p.fill("#who2", "Anna Bērziņa");
+    const WHO = Object.fromEntries((process.env.WHO_MAP || "").split(";").filter(Boolean).map(x => x.split("=")))[ter] || "Anna Bērziņa";
+    await p.selectOption("#ter", ter); await p.fill("#who2", WHO);
     // 2. Dati
     await p.click("[data-v=dati]");
     for (const [k, f] of [["irs", "IRS031.csv"], ["dva", "DVA021.csv"], ["rig", "RIG110.csv"]]) { await p.setInputFiles("#fi-" + k, fixture(f)); await p.waitForFunction(k => S.up[k] && S.up[k].status === "ok", k); }
@@ -82,18 +83,18 @@ for (const ter of TERR) {
     // Atskaite un faili
     await p.click("[data-v=r]"); await p.check("#agree");
     const pdf = await download(p, () => p.click("#dl-pdf"));
-    assert.equal(pdf.buf.subarray(0, 4).toString(), "%PDF"); assert.match(pdf.name, /^Berzina_Anna_.*_IV0597\.pdf$/);
+    assert.equal(pdf.buf.subarray(0, 4).toString(), "%PDF"); if (WHO === "Anna Bērziņa") assert.match(pdf.name, /^Berzina_Anna_.*_IV0597\.pdf$/);
     const docx = await download(p, () => p.click("#dl-docx"));
     assert.equal(docx.buf.subarray(0, 2).toString(), "PK");
     const xlsx = await download(p, () => p.click("#dl-xlsx"));
     assert.equal(xlsx.buf.subarray(0, 2).toString(), "PK");
     const pptx = await download(p, () => p.click("[data-pptx]"));
-    if (process.env.PPTX_OUT) fs.copyFileSync(pptx.file, process.env.PPTX_OUT + "_" + ter.replace(/\W+/g, "_") + ".pptx");
     assert.equal(pptx.buf.subarray(0, 2).toString(), "PK"); assert.match(pptx.name, /_prezentacija\.pptx$/);
     assert.ok(!/[\/]\x00/.test(pptx.buf.toString("latin1").slice(0, 0)));
     const zip = await download(p, () => p.click("[data-imgzip]"));
     assert.equal(zip.buf.subarray(0, 2).toString(), "PK");
     const prog = await download(p, () => p.locator("#v-r [data-progsave]").click(), "progress.json");
+    if (process.env.OUT_DIR) { const d = path.join(process.env.OUT_DIR, ter.replace(/\W+/g, "_")); fs.mkdirSync(d, { recursive: true }); for (const f of [pdf, docx, xlsx, pptx, zip, prog]) fs.copyFileSync(f.file, path.join(d, f.name)); }
     const pj = JSON.parse(prog.buf.toString()); assert.equal(pj.app, "IV0597"); assert.equal(pj.S.ter, ter);
     assert.deepEqual(p.errors, []);
 
