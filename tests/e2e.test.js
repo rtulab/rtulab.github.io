@@ -88,6 +88,7 @@ for (const ter of TERR) {
     const xlsx = await download(p, () => p.click("#dl-xlsx"));
     assert.equal(xlsx.buf.subarray(0, 2).toString(), "PK");
     const pptx = await download(p, () => p.click("[data-pptx]"));
+    if (process.env.PPTX_OUT) fs.copyFileSync(pptx.file, process.env.PPTX_OUT + "_" + ter.replace(/\W+/g, "_") + ".pptx");
     assert.equal(pptx.buf.subarray(0, 2).toString(), "PK"); assert.match(pptx.name, /_prezentacija\.pptx$/);
     assert.ok(!/[\/]\x00/.test(pptx.buf.toString("latin1").slice(0, 0)));
     const zip = await download(p, () => p.click("[data-imgzip]"));
